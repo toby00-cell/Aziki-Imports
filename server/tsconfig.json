@@ -1,0 +1,18 @@
+{
+    "include": ["**/*.ts"],
+    "compilerOptions": {
+      "target": "ES2022",
+      "module": "CommonJS",
+      "lib": ["ES2022"],
+      "types": ["node"],
+      "moduleResolution": "Node",
+      "esModuleInterop": true,
+      "resolveJsonModule": true,
+      "noEmit": true,
+      "skipLibCheck": true,
+      "strict": true,
+      "noUnusedLocals": false,
+      "noUnusedParameters": false
+    }
+  }
+  

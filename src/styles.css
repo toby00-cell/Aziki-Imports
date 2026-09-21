@@ -1,0 +1,364 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: 0.75rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;    /* 24px */
+  --radius-xl: 2rem;      /* 32px */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-warn: var(--warn);
+  --color-warn-foreground: var(--warn-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-surface: var(--surface);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-shop-bg: var(--shop-bg);
+  --color-shop-accent: var(--shop-accent);
+  --color-shop-accent-foreground: var(--shop-accent-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-data: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --shadow-soft: 0 2px 8px rgba(38,50,56,0.05), 0 10px 30px -12px rgba(38,50,56,0.14);
+  --shadow-card: 0 1px 3px rgba(38,50,56,0.04), 0 12px 32px -16px rgba(38,50,56,0.18);
+  --shadow-modal: 0 20px 48px -16px rgba(38,50,56,0.28);
+  --shadow-gold: 0 10px 26px -10px rgba(255,193,7,0.55);
+}
+
+
+:root {
+  --radius: 1.5rem;
+
+  /* Aziki Vibrant Import System — grey surfaces, caution-yellow primary, slate ink */
+  --surface: #F5F5F5;
+  --surface-container-lowest: #FFFFFF;
+  --surface-container-low: #FAFAFA;
+  --surface-container: #EFEFEF;
+  --surface-container-high: #E4E5E7;
+  --surface-container-highest: #D8DADC;
+  --on-surface: #263238;
+  --on-surface-variant: #607D8B;
+  --outline: #B0BEC5;
+  --outline-variant: #E4E7E9;
+
+  --background: #F5F5F5;
+  --foreground: #263238;
+  --card: #FFFFFF;
+  --card-foreground: #263238;
+  --popover: #FFFFFF;
+  --popover-foreground: #263238;
+
+  --primary: #FFC107;                 /* caution yellow */
+  --primary-foreground: #263238;
+  --primary-container: #FFF6D9;
+  --on-primary-container: #785900;
+
+  --secondary: #EFEFEF;
+  --secondary-foreground: #263238;
+
+  --muted: #EFEFEF;
+  --muted-foreground: #607D8B;
+
+  --accent: #FFC107;
+  --accent-foreground: #263238;
+
+  --destructive: #BA1A1A;
+  --destructive-foreground: #FFFFFF;
+
+  --warn: #EF6C00;
+  --warn-foreground: #FFFFFF;
+
+  --success: #2E7D32;
+  --success-foreground: #FFFFFF;
+
+  --border: #E4E7E9;
+  --input: #E4E7E9;
+  --ring: #FFC107;
+
+  /* Storefront */
+  --shop-bg: #F5F5F5;
+  --shop-accent: #FFC107;
+  --shop-accent-foreground: #263238;
+
+  /* Admin sidebar (dark slate) */
+  --sidebar: #263238;
+  --sidebar-foreground: #ECEFF1;
+  --sidebar-primary: #FFC107;
+  --sidebar-primary-foreground: #263238;
+  --sidebar-accent: #37474F;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #37474F;
+  --sidebar-ring: #FFC107;
+
+  /* Dark feature card (promo / stats) */
+  --ink: #263238;
+  --ink-foreground: #ECEFF1;
+}
+
+.dark {
+  --background: #14191C;
+  --foreground: #ECEFF1;
+  --card: #1D242A;
+  --card-foreground: #ECEFF1;
+  --popover: #1D242A;
+  --popover-foreground: #ECEFF1;
+  --primary: #FFC107;
+  --primary-foreground: #263238;
+  --secondary: #263238;
+  --secondary-foreground: #ECEFF1;
+  --muted: #263238;
+  --muted-foreground: #B0BEC5;
+  --accent: #FFC107;
+  --accent-foreground: #263238;
+  --destructive: #E5484D;
+  --border: rgba(255,255,255,0.12);
+  --input: rgba(255,255,255,0.16);
+  --ring: #FFC107;
+  --ink: #1D242A;
+  --ink-foreground: #ECEFF1;
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1, h2, h3 { font-family: var(--font-sans); }
+  h1 { letter-spacing: -0.03em; }
+  h2, h3 { letter-spacing: -0.02em; }
+  .tabular, td, th, input[type="number"], .mono-data {
+    font-family: var(--font-data);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Floating module surface — white card, ambient shadow, ultra-round */
+@utility glass-card {
+  background: #FFFFFF;
+  border: 1px solid var(--outline-variant);
+  box-shadow: 0 1px 3px rgba(38,50,56,0.04), 0 14px 34px -18px rgba(38,50,56,0.20);
+}
+
+/* Centered app shell: phone-width on mobile, roomy on desktop */
+@utility app-shell {
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+}
+
+@media (min-width: 1024px) {
+  .app-shell {
+    max-width: 1200px;
+  }
+}
+
+/* Blurred sticky header used across the app */
+@utility blur-bar {
+  background: color-mix(in oklab, var(--surface) 78%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+/* Big display numerals (Space Grotesk) */
+@utility num-display {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+/* Dark dotted texture used for the login hero */
+@utility navy-dotted {
+  background-color: #263238;
+  background-image: radial-gradient(rgba(255, 193, 7, 0.18) 1px, transparent 1px);
+  background-size: 18px 18px;
+  color: #ffffff;
+}
+
+
+/* Material Symbols Outlined helper */
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: "liga";
+  -webkit-font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* -------- Polish utilities -------- */
+
+/* Data table shell — clean header/body separation, hover rows, no zebra */
+@utility data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.data-table thead th {
+  background: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--outline-variant);
+}
+.data-table tbody td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--outline-variant);
+  font-size: 14px;
+  color: var(--foreground);
+}
+.data-table tbody tr { transition: background-color 160ms ease; }
+.data-table tbody tr:hover { background: color-mix(in oklab, #FFC107 8%, transparent); }
+.data-table tbody tr:last-child td { border-bottom: 0; }
+.data-table .num, .data-table th.num, .data-table td.num { text-align: right; }
+
+/* Status pill — low-saturation background + high-saturation text */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 9999px;
+  padding: 2px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.chip-neutral  { background: var(--surface-container); color: var(--on-surface-variant); }
+.chip-info     { background: color-mix(in oklab, #2563EB 14%, transparent); color: #1D4ED8; }
+.chip-success  { background: color-mix(in oklab, #17794C 14%, transparent); color: #17794C; }
+.chip-warn     { background: color-mix(in oklab, #D97706 14%, transparent); color: #B45309; }
+.chip-danger   { background: color-mix(in oklab, #C0392B 14%, transparent); color: #C0392B; }
+.chip-primary  { background: color-mix(in oklab, #FFC107 26%, transparent); color: #785900; }
+
+/* Section header inside forms — icon + label + hairline */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--outline-variant);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+
+/* Hero KPI number */
+.hero-num {
+  font-family: var(--font-display);
+  font-size: 42px;
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+
+
+/* Skeleton shimmer */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-container-low);
+  border-radius: 8px;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent);
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+
+/* Row/card enter animation for status changes */
+@keyframes row-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.row-in { animation: row-in 240ms ease-out both; }
+
+/* Success pop for form submissions */
+@keyframes success-pop {
+  0%   { transform: scale(0.6); opacity: 0; }
+  60%  { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.success-pop { animation: success-pop 420ms cubic-bezier(.2,.9,.3,1.2) both; }
+
+/* Empty-state illustration halo */
+.empty-halo {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at center, color-mix(in oklab, #FFC107 22%, transparent) 0%, transparent 70%);
+  color: var(--primary);
+}

@@ -1,0 +1,288 @@
+// Prisma schema for StockWise / Aziki Imports.
+// Every model here maps directly to an interface already defined in
+// src/services/api.ts, so the mock data layer's shape becomes the real
+// database's shape — no redesign, just persistence.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER_ADMIN
+  STAFF
+}
+
+enum TxDirection {
+  IN
+  OUT
+}
+
+enum TxSource {
+  MANUAL
+  ONLINE_ORDER
+  IMPORT
+  STAFF_REQUEST
+}
+
+enum FulfillmentStatus {
+  PAID
+  PREPARING
+  READY
+  COMPLETED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
+enum WithdrawalRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum NotificationType {
+  ORDER
+  LOW_STOCK
+  UNUSUAL
+  REQUEST
+  REQUEST_APPROVED
+  REQUEST_REJECTED
+}
+
+enum AlertType {
+  LOW_STOCK
+  UNUSUAL_WITHDRAWAL
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime @default(now())
+
+  // Staff assignments — a Staff user can be scoped to several warehouses;
+  // Owner/Admin is not restricted by this relation (checked in app logic,
+  // matching how user.warehouseIds is only meaningful for STAFF in the mock).
+  warehouses WarehouseStaff[]
+
+  // Device binding, mirroring ownerBoundDevice()/trustedDevices() in api.ts
+  trustedDevices TrustedDevice[]
+  ownerDeviceId  String? // set only for the OWNER_ADMIN account
+
+  transactionsRecorded  StockTransaction[]     @relation("RecordedBy")
+  transactionsRequested StockTransaction[]     @relation("RequestedBy")
+  transactionsApproved  StockTransaction[]     @relation("ApprovedBy")
+  importsRecorded       ImportShipment[]
+  reconciliationsMade   Reconciliation[]
+  requestsSubmitted     WithdrawalRequest[]    @relation("RequestSubmittedBy")
+  requestsDecided       WithdrawalRequest[]    @relation("RequestDecidedBy")
+  notifications         Notification[]
+}
+
+model TrustedDevice {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceId  String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, deviceId])
+}
+
+model Warehouse {
+  id       String @id @default(cuid())
+  name     String
+  location String
+
+  staff         WarehouseStaff[]
+  inventory     Inventory[]
+  transactions  StockTransaction[]
+  allocations   Allocation[]
+  reconciliations Reconciliation[]
+  requests      WithdrawalRequest[]
+  alerts        Alert[]
+}
+
+// Join table for Staff <-> Warehouse assignment (User.warehouseIds in the mock)
+model WarehouseStaff {
+  userId      String
+  warehouseId String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+
+  @@id([userId, warehouseId])
+}
+
+model Product {
+  id                String  @id @default(cuid())
+  name              String
+  unit              String
+  price             Int     // stored in kobo/cents to avoid float rounding on money
+  category          String
+  description       String
+  image             String
+  lowStockThreshold Int     @default(100)
+
+  inventory       Inventory[]
+  transactions    StockTransaction[]
+  allocations     Allocation[]
+  orderItems      OrderItem[]
+  reconciliations Reconciliation[]
+  requests        WithdrawalRequest[]
+  alerts          Alert[]
+}
+
+// Real relational stock-on-hand, replacing the mock's flat
+// `${warehouseId}::${productId}` string-keyed object.
+model Inventory {
+  warehouseId String
+  productId   String
+  quantity    Int       @default(0)
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([warehouseId, productId])
+}
+
+model ImportShipment {
+  id           String       @id @default(cuid())
+  date         DateTime     @default(now())
+  supplierRef  String
+  recordedById String
+  recordedBy   User         @relation(fields: [recordedById], references: [id])
+  allocations  Allocation[]
+}
+
+model Allocation {
+  id           String         @id @default(cuid())
+  shipmentId   String
+  shipment     ImportShipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  productId    String
+  product      Product        @relation(fields: [productId], references: [id])
+  warehouseId  String
+  warehouse    Warehouse      @relation(fields: [warehouseId], references: [id])
+  quantity     Int
+}
+
+// The permanent, append-only audit trail — the core of the whole project.
+// No update/delete is exposed anywhere in the app layer for this model.
+model StockTransaction {
+  id            String      @id @default(cuid())
+  date          DateTime    @default(now())
+  warehouseId   String
+  warehouse     Warehouse   @relation(fields: [warehouseId], references: [id])
+  productId     String
+  product       Product     @relation(fields: [productId], references: [id])
+  direction     TxDirection
+  quantity      Int
+  reason        String
+  source        TxSource
+
+  recordedById  String?
+  recordedBy    User?       @relation("RecordedBy", fields: [recordedById], references: [id])
+  requestedById String?
+  requestedBy   User?       @relation("RequestedBy", fields: [requestedById], references: [id])
+  approvedById  String?
+  approvedBy    User?       @relation("ApprovedBy", fields: [approvedById], references: [id])
+
+  receiptImage  String?     // stored as a URL to blob storage in Phase 2, not a data: URI
+  requestId     String?     @unique
+  request       WithdrawalRequest? @relation(fields: [requestId], references: [id])
+
+  @@index([warehouseId, date])
+  @@index([productId, date])
+}
+
+model Order {
+  id                String            @id @default(cuid())
+  date              DateTime          @default(now())
+  customerName      String
+  phone             String
+  email             String
+  address           String
+  total             Int               // kobo/cents
+  paymentStatus     PaymentStatus     @default(PENDING)
+  fulfillmentStatus FulfillmentStatus @default(PAID)
+  paystackRef       String?           @unique // Paystack transaction reference, Phase 2
+
+  items OrderItem[]
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Int     // price at time of purchase, kobo/cents
+}
+
+model Reconciliation {
+  id           String    @id @default(cuid())
+  date         DateTime  @default(now())
+  warehouseId  String
+  warehouse    Warehouse @relation(fields: [warehouseId], references: [id])
+  productId    String
+  product      Product   @relation(fields: [productId], references: [id])
+  systemQty    Int
+  countedQty   Int
+  variance     Int
+  note         String
+  recordedById String
+  recordedBy   User      @relation(fields: [recordedById], references: [id])
+}
+
+model WithdrawalRequest {
+  id            String                   @id @default(cuid())
+  date          DateTime                 @default(now())
+  warehouseId   String
+  warehouse     Warehouse                @relation(fields: [warehouseId], references: [id])
+  productId     String
+  product       Product                  @relation(fields: [productId], references: [id])
+  quantity      Int
+  reason        String
+  receiptImage  String                   // required, matching the mock's contract
+  requestedById String
+  requestedBy   User                     @relation("RequestSubmittedBy", fields: [requestedById], references: [id])
+  status        WithdrawalRequestStatus  @default(PENDING)
+  decidedById   String?
+  decidedBy     User?                    @relation("RequestDecidedBy", fields: [decidedById], references: [id])
+  decidedAt     DateTime?
+  decisionNote  String?
+
+  transaction StockTransaction?
+}
+
+model Notification {
+  id           String           @id @default(cuid())
+  type         NotificationType
+  message      String
+  read         Boolean          @default(false)
+  timestamp    DateTime         @default(now())
+  targetUserId String?          // null = owner-scope (visible to any Owner/Admin)
+  targetUser   User?            @relation(fields: [targetUserId], references: [id])
+  requestId    String?
+}
+
+model Alert {
+  id          String    @id @default(cuid())
+  type        AlertType
+  message     String
+  warehouseId String?
+  warehouse   Warehouse? @relation(fields: [warehouseId], references: [id])
+  productId   String?
+  product     Product?   @relation(fields: [productId], references: [id])
+  timestamp   DateTime   @default(now())
+  reviewed    Boolean    @default(false)
+}
