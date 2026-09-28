@@ -116,3 +116,36 @@ ordersRouter.get("/", requireAuth, requireOwner, async (_req, res) => {
   const orders = await prisma.order.findMany({ include: { items: { include: { product: true } } }, orderBy: { date: "desc" } });
   res.json(orders);
 });
+
+/**
+ * Verifies a Paystack payment server-side (never trust the frontend's word
+ * that a payment succeeded) and marks the order PAID only if Paystack
+ * confirms it. Called right after the Paystack popup reports success on
+ * the frontend, with the transaction reference it returned.
+ */
+ordersRouter.post("/:id/verify-payment", async (req, res) => {
+  const id = req.params.id as string;
+  const { reference } = req.body as { reference?: string };
+  if (!reference) return res.status(400).json({ error: "reference is required" });
+
+  const order = await prisma.order.findUnique({ where: { id } });
+  if (!order) return res.status(404).json({ error: "Order not found" });
+
+  const paystackRes = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+    headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` },
+  });
+  const paystackData = await paystackRes.json() as any;
+
+  const verified = paystackData?.status === true && paystackData?.data?.status === "success";
+  const amountMatches = paystackData?.data?.amount === order.total; // both in kobo
+  if (!verified || !amountMatches) {
+    return res.status(402).json({ error: "Payment could not be verified. Please contact support before retrying." });
+  }
+
+  const updated = await prisma.order.update({
+    where: { id },
+    data: { paymentStatus: "PAID", paystackRef: reference },
+    include: { items: true },
+  });
+  res.json(updated);
+});

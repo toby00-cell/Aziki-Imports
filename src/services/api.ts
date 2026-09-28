@@ -353,6 +353,8 @@ export const api = {
   },
   placeOrder: (order: Omit<Order, "id" | "date" | "paymentStatus" | "fulfillmentStatus">) =>
     post<Order>("/api/orders", order),
+  verifyPayment: (orderId: string, reference: string) =>
+    post<Order>(`/api/orders/${orderId}/verify-payment`, { reference }),
 
   // ---- Reconciliation ----
   listReconciliations: () => get<Reconciliation[]>("/api/reconciliation"),

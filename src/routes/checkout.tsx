@@ -21,6 +21,24 @@ const schema = z.object({
   address: z.string().trim().min(6, "Delivery address required").max(300),
 });
 
+function loadPaystackScript(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if ((window as any).PaystackPop) return resolve();
+    const existing = document.querySelector('script[src="https://js.paystack.co/v1/inline.js"]');
+    if (existing) {
+      existing.addEventListener("load", () => resolve());
+      existing.addEventListener("error", () => reject(new Error("Paystack script failed to load")));
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://js.paystack.co/v1/inline.js";
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Paystack script failed to load"));
+    document.head.appendChild(script);
+  });
+}
+
 function CheckoutPage() {
   const items = useCart();
   const { data: products = [] } = useQuery({ queryKey: ["products"], queryFn: api.listProducts });
@@ -58,15 +76,49 @@ function CheckoutPage() {
       return;
     }
 
-    // Mock Paystack
-    await new Promise(r => setTimeout(r, 900));
+    // Create the order first — this is what atomically locks and deducts
+    // the stock (server-side), same as before. Payment is confirmed next.
     const order = await api.placeOrder({
       customerName: form.name, phone: form.phone, email: form.email, address: form.address,
       items: rows.map(r => ({ productId: r.product.id, quantity: r.quantity, price: r.price })),
       total,
     });
-    cart.clear();
-    navigate({ to: "/order-confirmation", search: { id: order.id } });
+
+    // Real Paystack popup — loaded via the <script> tag in index.html.
+    try {
+      await loadPaystackScript();
+    } catch {
+      setSubmitting(false);
+      toast.error("Payment could not start — Paystack failed to load. Check your connection and try again.");
+      return;
+    }
+    const PaystackPop = (window as any).PaystackPop;
+
+    const paystack = PaystackPop.setup({
+      key: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY,
+      email: form.email,
+      amount: order.total, // already in kobo, matches what Paystack expects
+      ref: `order_${order.id}_${Date.now()}`,
+      callback: (transaction: { reference: string }) => {
+        api.verifyPayment(order.id, transaction.reference)
+          .then(() => {
+            cart.clear();
+            navigate({ to: "/order-confirmation", search: { id: order.id } });
+          })
+          .catch(() => {
+            setSubmitting(false);
+            toast.error(
+              "Payment succeeded but we couldn't verify it automatically. " +
+              "Your order is saved as unpaid — contact support with reference: " + transaction.reference
+            );
+          });
+      },
+      onClose: () => {
+        setSubmitting(false);
+        toast.info("Payment cancelled — your order is saved but still unpaid.");
+      },
+    });
+    paystack.openIframe();
   }
 
   return (
@@ -128,7 +180,7 @@ function CheckoutPage() {
               {submitting ? "Processing…" : `Pay ${formatMoney(total)} with Paystack`}
             </button>
             <div className="mt-2 flex items-center justify-center gap-1 text-[11px] font-semibold text-on-surface-variant">
-              <span className="material-symbols-outlined" style={{ fontSize: 13 }}>lock</span> Secure payment (demo mode)
+              <span className="material-symbols-outlined" style={{ fontSize: 13 }}>lock</span> Secure payment via Paystack
             </div>
           </div>
         </div>
