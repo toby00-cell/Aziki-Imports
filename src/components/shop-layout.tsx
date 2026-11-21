@@ -4,7 +4,7 @@ import { useCart } from "@/lib/cart";
 import { cn } from "@/lib/utils";
 
 const DESKTOP_LINKS = [
-  { to: "/", label: "Shop", icon: "storefront" },
+  { to: "/shop", label: "Shop", icon: "storefront" },
   { to: "/cart", label: "Cart", icon: "shopping_cart" },
   { to: "/checkout", label: "Checkout", icon: "credit_card" },
 ];
