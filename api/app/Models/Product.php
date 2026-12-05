@@ -12,13 +12,23 @@ class Product extends Model
 
     protected $fillable = ['business_id', 'name', 'sku', 'unit', 'price', 'cost_price', 'category', 'description', 'image', 'low_stock_threshold', 'published'];
 
-    /** Same shape the web app already expects. */
-    public function present(): array
+    protected function casts(): array
     {
-        return [
-            'id' => $this->id, 'name' => $this->name, 'unit' => $this->unit, 'price' => (int) $this->price,
+        return ['published' => 'boolean'];
+    }
+
+    /** Same shape the web app already expects. Cost price is only for owners and managers. */
+    public function present(bool $withCost = false): array
+    {
+        $data = [
+            'id' => $this->id, 'name' => $this->name, 'sku' => $this->sku, 'unit' => $this->unit, 'price' => (int) $this->price,
             'category' => $this->category, 'description' => $this->description ?? '', 'image' => $this->image ?? '',
-            'lowStockThreshold' => (int) $this->low_stock_threshold,
+            'lowStockThreshold' => (int) $this->low_stock_threshold, 'published' => $this->published ?? true,
         ];
+        if ($withCost) {
+            $data['costPrice'] = $this->cost_price === null ? null : (int) $this->cost_price;
+        }
+
+        return $data;
     }
 }
