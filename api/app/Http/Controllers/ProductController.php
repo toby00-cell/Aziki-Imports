@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Support\CurrentBusiness;
+use App\Support\Monitor;
+use App\Support\Plans;
 use App\Support\Stock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,6 +29,7 @@ class ProductController extends Controller
             'category' => ['required', 'string', 'max:100'],
             'price' => ['required', 'integer:strict', 'min:0', 'max:100000000000'],
             'costPrice' => ['sometimes', 'nullable', 'integer:strict', 'min:0', 'max:100000000000'],
+            'wholesalePrice' => ['sometimes', 'nullable', 'integer:strict', 'min:0', 'max:100000000000'],
             'sku' => ['sometimes', 'nullable', 'string', 'max:100',
                 Rule::unique('products', 'sku')->where('business_id', $this->current->id())->ignore($product?->id)],
             'unit' => ['sometimes', 'nullable', 'string', 'max:30'],
@@ -36,7 +39,7 @@ class ProductController extends Controller
             'published' => ['sometimes', 'boolean'],
         ]);
 
-        $columns = ['name' => 'name', 'category' => 'category', 'price' => 'price', 'costPrice' => 'cost_price', 'sku' => 'sku',
+        $columns = ['name' => 'name', 'category' => 'category', 'price' => 'price', 'costPrice' => 'cost_price', 'wholesalePrice' => 'wholesale_price', 'sku' => 'sku',
             'unit' => 'unit', 'description' => 'description', 'image' => 'image',
             'lowStockThreshold' => 'low_stock_threshold', 'published' => 'published'];
         $out = [];
@@ -60,7 +63,9 @@ class ProductController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $product = Product::create($this->input($request) + ['unit' => 'pc', 'low_stock_threshold' => 100, 'published' => true]);
+        $input = $this->input($request);
+        $product = Plans::adding($this->current->id(), 'products',
+            fn () => Product::create($input + ['unit' => 'pc', 'low_stock_threshold' => 100, 'published' => true]));
 
         return response()->json($product->present(true), 201);
     }
@@ -68,7 +73,11 @@ class ProductController extends Controller
     public function update(Request $request, string $id): JsonResponse
     {
         $product = Product::findOrFail($id);
+        $oldPrice = (int) $product->price;
         $product->update($this->input($request, $product));
+        if ((int) $product->price !== $oldPrice) {
+            Monitor::repriced($product->name, $oldPrice, (int) $product->price, $request->user(), $product->id);
+        }
 
         return response()->json($product->present(true));
     }
@@ -79,7 +88,7 @@ class ProductController extends Controller
         DB::transaction(function () use ($id) {
             $product = Stock::lockProduct($id);
             $history = 0;
-            foreach (['stock_transactions', 'order_items', 'allocations', 'reconciliations', 'withdrawal_requests'] as $table) {
+            foreach (['stock_transactions', 'order_items', 'allocations', 'reconciliations', 'withdrawal_requests', 'invoice_items'] as $table) {
                 $history += DB::table($table)->where('business_id', $this->current->id())->where('product_id', $id)->count();
             }
             abort_if($history > 0, 409, "Can't delete \"{$product->name}\": it has {$history} recorded entries. Edit it instead.");

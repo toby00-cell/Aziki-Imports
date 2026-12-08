@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { AdminLayout } from "@/components/admin-layout";
-import { api, formatDate, getCurrentUser, nameOf, type WithdrawalRequest, type WithdrawalRequestStatus } from "@/services/api";
+import { api, formatDate, getCurrentUser, nameOf, type WithdrawalRequest, type WithdrawalRequestStatus, isManager } from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -26,7 +26,7 @@ const statusLabel: Record<WithdrawalRequestStatus, string> = {
 function RequestsPage() {
   const user = getCurrentUser();
   const qc = useQueryClient();
-  const isOwner = user?.role === "OWNER_ADMIN";
+  const isOwner = isManager(user);
 
   const { data: requests = [], isLoading, error } = useQuery({
     queryKey: ["withdrawalRequests", isOwner ? "pending" : user?.id],

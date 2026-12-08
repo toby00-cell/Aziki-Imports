@@ -14,7 +14,7 @@ class StockTransaction extends Model
     use BelongsToBusiness, HasUlids, PresentsPeople;
 
     protected $fillable = ['warehouse_id', 'product_id', 'direction', 'quantity', 'reason', 'source',
-        'recorded_by_id', 'requested_by_id', 'approved_by_id', 'receipt_image', 'request_id', 'client_ref'];
+        'recorded_by_id', 'requested_by_id', 'approved_by_id', 'receipt_image', 'request_id', 'client_ref', 'order_id', 'invoice_id'];
 
     public function warehouse(): BelongsTo
     {
@@ -50,7 +50,7 @@ class StockTransaction extends Model
             'reason' => $this->reason, 'source' => $this->source,
             'recordedById' => $this->recorded_by_id, 'requestedById' => $this->requested_by_id,
             'approvedById' => $this->approved_by_id, 'receiptImage' => $this->receipt_image,
-            'requestId' => $this->request_id,
+            'requestId' => $this->request_id, 'orderId' => $this->order_id,
         ];
         foreach (['recordedBy', 'requestedBy', 'approvedBy'] as $relation) {
             if ($this->relationLoaded($relation)) {

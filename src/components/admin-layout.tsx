@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { getCurrentUser, logout, type User } from "@/services/api";
+import { getCurrentUser, logout, type User, isManager } from "@/services/api";
 import { cn } from "@/lib/utils";
 import { queueCount, syncOfflineQueue } from "@/lib/offline-queue";
 import { toast } from "sonner";
@@ -49,19 +49,25 @@ type NavItem = {
 const NAV: NavItem[] = [
   { to: "/admin", label: "Dashboard", icon: "dashboard", exact: true, ownerOnly: true, primaryMobile: true },
   { to: "/admin/my", label: "My workspace", icon: "dashboard", staffOnly: true, primaryMobile: true },
-  { to: "/admin/warehouses", label: "Warehouses", icon: "warehouse", primaryMobile: true },
-  { to: "/admin/products", label: "Products", icon: "inventory_2" },
+  { to: "/admin/warehouses", label: "Locations", icon: "warehouse", primaryMobile: true },
+  { to: "/admin/products", label: "Stock items", icon: "inventory_2" },
+  { to: "/admin/items", label: "Website items", icon: "sell", ownerOnly: true },
   { to: "/admin/imports", label: "Record Import", icon: "call_received", ownerOnly: true },
   { to: "/admin/withdrawals", label: "Take Out Stock", icon: "call_made", ownerOnly: true },
   { to: "/admin/requests/new", label: "New Request", icon: "send", staffOnly: true, primaryMobile: true },
   { to: "/admin/requests", label: "Pending Requests", icon: "inbox", ownerOnly: true, primaryMobile: true },
   { to: "/admin/requests", label: "My Requests", icon: "inbox", staffOnly: true, primaryMobile: true },
   { to: "/admin/reconciliation", label: "Reconciliation", icon: "fact_check", ownerOnly: true },
-  { to: "/admin/orders", label: "Orders", icon: "receipt_long" },
+  { to: "/admin/activity", label: "Activity", icon: "monitoring", ownerOnly: true, primaryMobile: true },
+  { to: "/admin/invoices", label: "Invoices", icon: "request_quote", ownerOnly: true, primaryMobile: true },
+  { to: "/admin/orders", label: "Orders", icon: "receipt_long", ownerOnly: true, primaryMobile: true },
+  { to: "/admin/website", label: "Website", icon: "language", ownerOnly: true },
+  { to: "/admin/payments", label: "Payments & delivery", icon: "payments", ownerOnly: true },
   { to: "/admin/transactions", label: "History", icon: "history", primaryMobile: true },
   { to: "/admin/reports", label: "Reports", icon: "bar_chart", ownerOnly: true },
   { to: "/admin/alerts", label: "Alerts", icon: "notifications" },
-  { to: "/admin/staff", label: "Staff", icon: "group", ownerOnly: true },
+  { to: "/admin/staff", label: "Team", icon: "group", ownerOnly: true },
+  { to: "/admin/billing", label: "Plan & billing", icon: "workspace_premium", ownerOnly: true },
 ];
 
 function isActive(item: NavItem, path: string) {
@@ -88,7 +94,7 @@ export function AdminLayout({ children, title }: { children: ReactNode; title: s
   }
 
   const items = NAV.filter(n => {
-    if (n.ownerOnly && user.role !== "OWNER_ADMIN") return false;
+    if (n.ownerOnly && !isManager(user)) return false;
     if (n.staffOnly && user.role !== "STAFF") return false;
     return true;
   });
@@ -103,8 +109,8 @@ export function AdminLayout({ children, title }: { children: ReactNode; title: s
             <span className="material-symbols-outlined">local_shipping</span>
           </div>
           <div className="min-w-0">
-            <div className="truncate text-base font-extrabold leading-tight">Aziki Imports</div>
-            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-foreground/60">Stock system</div>
+            <div className="truncate text-base font-extrabold leading-tight">StockWise</div>
+            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-foreground/60">Stock and online store</div>
           </div>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
@@ -126,19 +132,12 @@ export function AdminLayout({ children, title }: { children: ReactNode; title: s
               </Link>
             );
           })}
-          <Link
-            to="/"
-            className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-sidebar-foreground/80 transition hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-          >
-            <span className="material-symbols-outlined" style={{ fontSize: 20 }}>storefront</span>
-            <span>View storefront</span>
-          </Link>
         </nav>
         <div className="border-t border-sidebar-border p-4">
           <div className="mb-3 px-1">
             <div className="truncate text-sm font-bold">{user.name}</div>
             <div className="truncate text-xs text-sidebar-foreground/60">
-              {user.role === "OWNER_ADMIN" ? "Owner / Admin" : "Staff"} · {user.email}
+              {user.role === "OWNER_ADMIN" ? "Owner" : user.role === "MANAGER" ? "Manager" : "Staff"} · {user.email}
             </div>
           </div>
           <button
@@ -220,8 +219,8 @@ export function AdminLayout({ children, title }: { children: ReactNode; title: s
                 <span className="material-symbols-outlined">local_shipping</span>
               </div>
               <div className="min-w-0">
-                <div className="truncate text-base font-extrabold leading-tight">Aziki Imports</div>
-                <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-foreground/60">Stock system</div>
+                <div className="truncate text-base font-extrabold leading-tight">StockWise</div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-foreground/60">Stock and online store</div>
               </div>
             </div>
             <nav className="flex-1 space-y-1 overflow-y-auto p-3">
@@ -243,19 +242,12 @@ export function AdminLayout({ children, title }: { children: ReactNode; title: s
                   </Link>
                 );
               })}
-              <Link
-                to="/"
-                className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-sidebar-foreground/80 transition hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-              >
-                <span className="material-symbols-outlined" style={{ fontSize: 20 }}>storefront</span>
-                <span>View storefront</span>
-              </Link>
             </nav>
             <div className="border-t border-sidebar-border p-4">
               <div className="mb-3 px-1">
                 <div className="truncate text-sm font-bold">{user.name}</div>
                 <div className="truncate text-xs text-sidebar-foreground/60">
-                  {user.role === "OWNER_ADMIN" ? "Owner / Admin" : "Staff"} · {user.email}
+                  {user.role === "OWNER_ADMIN" ? "Owner" : user.role === "MANAGER" ? "Manager" : "Staff"} · {user.email}
                 </div>
               </div>
               <button

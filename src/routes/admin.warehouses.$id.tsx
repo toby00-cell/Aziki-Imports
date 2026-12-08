@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { AdminLayout } from "@/components/admin-layout";
-import { api, formatMoney, getCurrentUser } from "@/services/api";
+import { api, formatMoney, getCurrentUser, isManager } from "@/services/api";
 import { ChevronLeft, MapPin } from "lucide-react";
 
 export const Route = createFileRoute("/admin/warehouses/$id")({ component: WarehouseDetail });
@@ -10,7 +10,7 @@ function WarehouseDetail() {
   const { id } = Route.useParams();
   const { data: warehouse } = useQuery({ queryKey: ["warehouse", id], queryFn: () => api.getWarehouse(id) });
   const { data: rows = [] } = useQuery({ queryKey: ["warehouseInv", id], queryFn: () => api.warehouseInventory(id) });
-  const isOwner = getCurrentUser()?.role === "OWNER_ADMIN";
+  const isOwner = isManager(getCurrentUser());
 
   return (
     <AdminLayout title={warehouse?.name || "Warehouse"}>

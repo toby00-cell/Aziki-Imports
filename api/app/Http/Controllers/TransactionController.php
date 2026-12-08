@@ -6,6 +6,7 @@ use App\Models\Allocation;
 use App\Models\ImportShipment;
 use App\Models\StockTransaction;
 use App\Support\Access;
+use App\Support\Monitor;
 use App\Support\Stock;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -71,6 +72,9 @@ class TransactionController extends Controller
         ]);
         $result = Stock::withdraw($data['warehouseId'], $data['productId'], $data['quantity'], $data['reason'],
             $request->user()->id, $data['clientRef'] ?? null);
+        if (! $result['repeated']) {
+            Monitor::withdrew($data['productId'], $data['quantity'], $data['reason'], $request->user(), $data['productId']);
+        }
 
         return response()->json(
             ['transaction' => $result['transaction']->present(), 'newLevel' => $result['newLevel']],
@@ -108,6 +112,8 @@ class TransactionController extends Controller
 
             return $shipment;
         }, 3);
+
+        Monitor::received($data['supplierRef'], (int) collect($data['allocations'])->sum('quantity'), $request->user());
 
         return response()->json($shipment->present(), 201);
     }

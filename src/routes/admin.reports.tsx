@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { AdminLayout } from "@/components/admin-layout";
-import { api, formatMoney, getCurrentUser } from "@/services/api";
+import { api, formatMoney, getCurrentUser, isManager } from "@/services/api";
 import { BarChart3, TrendingUp, Warehouse as WIcon } from "lucide-react";
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/admin/reports")({ component: ReportsPage 
 function ReportsPage() {
   const navigate = useNavigate();
   const user = getCurrentUser();
-  useEffect(() => { if (user && user.role !== "OWNER_ADMIN") { toast.error("Owner only"); navigate({ to: "/admin" }); } }, [user, navigate]);
+  useEffect(() => { if (user && !isManager(user)) { toast.error("Owner only"); navigate({ to: "/admin" }); } }, [user, navigate]);
 
   const { data: movement = [], isLoading: mLoad, error: mErr } = useQuery({ queryKey: ["stockMovement"], queryFn: () => api.stockMovementByDay(14) });
   const { data: best = [], isLoading: bLoad, error: bErr } = useQuery({ queryKey: ["bestSelling"], queryFn: api.bestSellingProducts });
@@ -68,7 +68,7 @@ function ReportsPage() {
         <div className="rounded-xl border bg-card p-4 sm:p-5">
           <h2 className="mb-3 text-sm font-semibold">Best-selling products (by units sold)</h2>
           {bErr ? <ErrorLine /> : bLoad ? <SkeletonLine /> : best.length === 0 ? (
-            <EmptyLine msg="No sales yet — orders from the storefront will appear here." />
+            <EmptyLine msg="No sales yet — orders from your website will appear here." />
           ) : (
             <div className="h-64 w-full">
               <ResponsiveContainer>

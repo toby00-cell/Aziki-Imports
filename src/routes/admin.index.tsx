@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { AdminLayout } from "@/components/admin-layout";
 import { Sparkline } from "@/components/sparkline";
-import { api, formatMoney, getCurrentUser, nameOf, relTime } from "@/services/api";
+import { api, formatMoney, getCurrentUser, nameOf, relTime, isManager } from "@/services/api";
 
 
 export const Route = createFileRoute("/admin/")({ component: DashboardPage });
@@ -11,11 +11,11 @@ export const Route = createFileRoute("/admin/")({ component: DashboardPage });
 function DashboardPage() {
   const navigate = useNavigate();
   const user = getCurrentUser();
-  const isOwner = user?.role === "OWNER_ADMIN";
+  const isOwner = isManager(user);
 
   // Owner-only dashboard: staff are sent to their own workspace.
   useEffect(() => {
-    if (user && user.role !== "OWNER_ADMIN") navigate({ to: "/admin/my", replace: true });
+    if (user && !isManager(user)) navigate({ to: "/admin/my", replace: true });
   }, [user, navigate]);
   const { data: total = 0, isLoading: loadingTotal } = useQuery({ queryKey: ["totalStock"], queryFn: api.totalStock });
   const { data: summaries = [] } = useQuery({ queryKey: ["warehouseSummary"], queryFn: api.warehouseSummary });

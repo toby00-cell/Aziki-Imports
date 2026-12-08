@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { AdminLayout } from "@/components/admin-layout";
-import { api, getCurrentUser, nameOf, formatDate } from "@/services/api";
+import { api, getCurrentUser, nameOf, formatDate, isManager } from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,7 +18,7 @@ function ReconciliationPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const user = getCurrentUser();
-  useEffect(() => { if (user && user.role !== "OWNER_ADMIN") { toast.error("Owner only"); navigate({ to: "/admin" }); } }, [user, navigate]);
+  useEffect(() => { if (user && !isManager(user)) { toast.error("Owner only"); navigate({ to: "/admin" }); } }, [user, navigate]);
 
   const { data: warehouses = [], isLoading: whLoading, error: whError } = useQuery({ queryKey: ["warehouses"], queryFn: api.listWarehouses });
   const { data: history = [], isLoading: hLoading } = useQuery({ queryKey: ["reconciliations"], queryFn: api.listReconciliations });

@@ -72,9 +72,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Aziki Imports — Storefront & Stock" },
-      { name: "description", content: "Aziki Imports online storefront and internal stock accountability system." },
-      { property: "og:title", content: "Aziki Imports" },
+      { title: "StockWise" },
+      { name: "description", content: "Stock, orders and your own online store." },
+      { property: "og:title", content: "StockWise" },
       { property: "og:description", content: "Shop imported goods online and manage warehouse stock." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { AdminLayout } from "@/components/admin-layout";
-import { api, getCurrentUser } from "@/services/api";
+import { api, getCurrentUser, isManager } from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,7 +20,7 @@ function WarehousesPage() {
   const [name, setName] = useState("");
   const [location, setLocation] = useState("");
   const user = getCurrentUser();
-  const isOwner = user?.role === "OWNER_ADMIN";
+  const isOwner = isManager(user);
 
   async function add() {
     if (!name.trim() || !location.trim()) { toast.error("Fill both fields"); return; }

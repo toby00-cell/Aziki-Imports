@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useRef } from "react";
 import { AdminLayout } from "@/components/admin-layout";
-import { api, formatMoney, getCurrentUser, type Product } from "@/services/api";
+import { api, formatMoney, getCurrentUser, type Product, isManager } from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,7 +19,7 @@ function ProductsPage() {
   const qc = useQueryClient();
   const { data: products = [] } = useQuery({ queryKey: ["products"], queryFn: api.listProducts });
   const user = getCurrentUser();
-  const isOwner = user?.role === "OWNER_ADMIN";
+  const isOwner = isManager(user);
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null); // null = adding, else editing this product's id
   const [form, setForm] = useState(emptyForm);
@@ -34,7 +34,7 @@ function ProductsPage() {
   function openEditDialog(p: Product) {
     setEditingId(p.id);
     setForm({
-      name: p.name, unit: p.unit, price: String(p.price), category: p.category,
+      name: p.name, unit: p.unit, price: String(p.price / 100), category: p.category,
       description: p.description, image: p.image, lowStockThreshold: String(p.lowStockThreshold),
     });
     setOpen(true);
@@ -43,18 +43,20 @@ function ProductsPage() {
   async function save() {
     if (!form.name.trim() || !form.category.trim() || !form.price) { toast.error("Name, category and price are required"); return; }
     const payload = {
-      name: form.name.trim(), unit: form.unit, price: Number(form.price),
+      name: form.name.trim(), unit: form.unit, price: Math.round(Number(form.price) * 100),
       category: form.category.trim(), description: form.description.trim(),
-      image: form.image || "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=70",
+      image: form.image,
       lowStockThreshold: Number(form.lowStockThreshold) || 100,
     };
-    if (editingId) {
-      await api.updateProduct(editingId, payload);
-      toast.success("Product updated");
-    } else {
-      await api.addProduct(payload);
-      toast.success("Product added");
-    }
+    try {
+      if (editingId) {
+        await api.updateProduct(editingId, payload);
+        toast.success("Item updated");
+      } else {
+        await api.addProduct(payload);
+        toast.success("Item added");
+      }
+    } catch (e) { toast.error((e as Error).message); return; }
     setOpen(false);
     setForm(emptyForm);
     setEditingId(null);
@@ -75,7 +77,7 @@ function ProductsPage() {
   return (
     <AdminLayout title="Products">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">Product catalog shared with the storefront.</p>
+        <p className="text-sm text-muted-foreground">Everything you keep in stock. To sell something on your website, add it under Website items.</p>
         {isOwner && (
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild><Button onClick={openAddDialog}><Plus className="mr-1 h-4 w-4" /> Add product</Button></DialogTrigger>
@@ -135,7 +137,7 @@ function ProductsPage() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {products.map(p => (
           <div key={p.id} className="overflow-hidden rounded-xl border bg-card shadow-sm">
-            <div className="aspect-[4/3] bg-muted"><img src={p.image} alt={p.name} className="h-full w-full object-cover" loading="lazy" /></div>
+            <div className="aspect-[4/3] bg-muted">{p.image ? <img src={p.image} alt={p.name} className="h-full w-full object-cover" loading="lazy" /> : <div className="grid h-full w-full place-items-center text-3xl font-bold text-muted-foreground">{p.name.slice(0, 1)}</div>}</div>
             <div className="p-3">
               <div className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground"><Package className="h-3 w-3" /> {p.category}</div>
               <div className="mt-0.5 truncate font-semibold">{p.name}</div>

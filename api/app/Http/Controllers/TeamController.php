@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Invite;
 use App\Models\Membership;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Support\CurrentBusiness;
+use App\Support\Monitor;
 use App\Support\Passwords;
+use App\Support\Plans;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -62,13 +65,16 @@ class TeamController extends Controller
         abort_if($member, 409, 'That person is already on your team');
 
         $token = Str::random(48);
+        // An invitation holds a place on the team, so it counts against the plan. A new one to the same address replaces the old.
         DB::transaction(function () use ($data, $token) {
+            Subscription::where('business_id', $this->current->id())->lockForUpdate()->first(); // first, so the count below is fresh
             Invite::where('email', $data['email'])->whereNull('accepted_at')->delete();
-            Invite::create([
+            Plans::adding($this->current->id(), 'users', fn () => Invite::create([
                 'email' => $data['email'], 'role' => $data['role'], 'warehouse_ids' => $data['warehouseIds'],
                 'token_hash' => hash('sha256', $token), 'expires_at' => now()->addDays(3),
-            ]);
+            ]));
         });
+        Monitor::team($request->user()->name." invited {$data['email']} as ".strtolower($data['role']), $request->user());
 
         $link = rtrim((string) config('stockwise.frontend_url'), '/').'/accept-invite?token='.$token;
         $business = $this->current->membership()->business->name;
@@ -92,7 +98,14 @@ class TeamController extends Controller
             'password' => ['required', 'string', 'max:72'],
         ]);
 
-        DB::transaction(function () use ($request, $data) {
+        // Read before the transaction opens, so its first statement is the lock and everything after it is current.
+        $business = Invite::withoutGlobalScope('business')->where('token_hash', hash('sha256', $data['token']))->value('business_id');
+
+        DB::transaction(function () use ($request, $data, $business) {
+            // Same lock order as sending an invitation (subscription, then invitation), so two requests can't wait on each other.
+            if ($business) {
+                Subscription::where('business_id', $business)->lockForUpdate()->first();
+            }
             $invite = Invite::withoutGlobalScope('business')
                 ->where('token_hash', hash('sha256', $data['token']))->lockForUpdate()->first();
             abort_unless($invite && ! $invite->accepted_at && $invite->expires_at->isFuture(), 410, 'This invitation is no longer valid');
@@ -106,14 +119,19 @@ class TeamController extends Controller
                 $user = User::create(['name' => $data['name'], 'email' => $invite->email, 'password' => $data['password'], 'email_verified_at' => now()]);
             }
 
-            Membership::firstOrCreate(['business_id' => $invite->business_id, 'user_id' => $user->id], ['role' => $invite->role]);
+            // The invitation's own place is released first, so it isn't counted twice. If the plan has shrunk since, joining fails and nothing changes.
+            $invite->forceFill(['accepted_at' => now()])->save();
+            if (! Membership::where('business_id', $invite->business_id)->where('user_id', $user->id)->exists()) {
+                Plans::adding($invite->business_id, 'users', fn () => Membership::create(
+                    ['business_id' => $invite->business_id, 'user_id' => $user->id, 'role' => $invite->role]),
+                    1, 'This team is full on its current plan. Ask the owner to upgrade, then use your link again.');
+            }
             if ($invite->role === 'STAFF') {
                 $ids = DB::table('warehouses')->where('business_id', $invite->business_id)->whereIn('id', $invite->warehouse_ids ?? [])->pluck('id');
                 DB::table('warehouse_staff')->insertOrIgnore($ids->map(fn ($id) => [
                     'business_id' => $invite->business_id, 'user_id' => $user->id, 'warehouse_id' => $id,
                 ])->all());
             }
-            $invite->forceFill(['accepted_at' => now()])->save();
         });
 
         return response()->json(['ok' => true]);
@@ -135,12 +153,14 @@ class TeamController extends Controller
     }
 
     /** Removes access to this business only. History stays. */
-    public function remove(string $userId): JsonResponse
+    public function remove(Request $request, string $userId): JsonResponse
     {
         $membership = Membership::where('business_id', $this->current->id())->where('user_id', $userId)->firstOrFail();
         abort_if($membership->role === 'OWNER_ADMIN', 403, 'The owner cannot be removed');
         abort_if($membership->role === 'MANAGER' && $this->current->role() !== 'OWNER_ADMIN', 403, 'Only the owner can remove managers');
+        $name = (string) User::whereKey($userId)->value('name');
         $membership->delete(); // warehouse assignments cascade
+        Monitor::team($request->user()->name." removed {$name} from the team", $request->user());
 
         return response()->json(['ok' => true]);
     }

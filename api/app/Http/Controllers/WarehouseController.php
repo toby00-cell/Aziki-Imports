@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\Warehouse;
 use App\Support\CurrentBusiness;
+use App\Support\Plans;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +28,9 @@ class WarehouseController extends Controller
     {
         $data = $request->validate(['name' => ['required', 'string', 'max:120'], 'location' => ['required', 'string', 'max:200']]);
 
-        return response()->json(Warehouse::create($data)->present(), 201);
+        $warehouse = Plans::adding($this->current->id(), 'warehouses', fn () => Warehouse::create($data));
+
+        return response()->json($warehouse->present(), 201);
     }
 
     public function inventory(Request $request, string $id): JsonResponse

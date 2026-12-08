@@ -10,7 +10,8 @@ class Product extends Model
 {
     use BelongsToBusiness, HasUlids;
 
-    protected $fillable = ['business_id', 'name', 'sku', 'unit', 'price', 'cost_price', 'category', 'description', 'image', 'low_stock_threshold', 'published'];
+    protected $fillable = ['business_id', 'name', 'sku', 'unit', 'price', 'cost_price', 'category', 'description', 'image',
+        'low_stock_threshold', 'published', 'listing_id', 'size', 'colour', 'colour_hex', 'wholesale_price'];
 
     protected function casts(): array
     {
@@ -21,9 +22,10 @@ class Product extends Model
     public function present(bool $withCost = false): array
     {
         $data = [
-            'id' => $this->id, 'name' => $this->name, 'sku' => $this->sku, 'unit' => $this->unit, 'price' => (int) $this->price,
+            'id' => $this->id, 'name' => $this->name, 'sku' => $this->sku, 'unit' => $this->unit, 'price' => (int) $this->price, 'wholesalePrice' => $this->wholesale_price === null ? null : (int) $this->wholesale_price,
             'category' => $this->category, 'description' => $this->description ?? '', 'image' => $this->image ?? '',
             'lowStockThreshold' => (int) $this->low_stock_threshold, 'published' => $this->published ?? true,
+            'listingId' => $this->listing_id, 'size' => $this->size, 'colour' => $this->colour, 'colourHex' => $this->colour_hex,
         ];
         if ($withCost) {
             $data['costPrice'] = $this->cost_price === null ? null : (int) $this->cost_price;

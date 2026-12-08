@@ -110,7 +110,8 @@ class Stock
             ->where('direction', 'OUT')->whereKeyNot($withdrawal->id)
             ->orderByDesc('created_at')->orderByDesc('id')->limit(50)->pluck('quantity');
 
-        if ($earlier->count() >= self::MIN_SAMPLE
+        // Unusual-withdrawal alerts are part of the Business plan. Low-stock alerts are for everyone.
+        if (Plans::allows($product->business_id, 'advanced') && $earlier->count() >= self::MIN_SAMPLE
             && $withdrawal->quantity > $earlier->avg() * self::UNUSUAL_MULTIPLIER
             && ! Alert::where('type', 'UNUSUAL_WITHDRAWAL')->where('product_id', $product->id)
                 ->where('warehouse_id', $warehouseId)->where('reviewed', false)->exists()) {

@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { AdminLayout } from "@/components/admin-layout";
-import { api, getCurrentUser, nameOf, relTime } from "@/services/api";
+import { api, getCurrentUser, nameOf, relTime, isManager } from "@/services/api";
 
 export const Route = createFileRoute("/admin/my")({ component: StaffDashboard });
 
@@ -11,7 +11,7 @@ function StaffDashboard() {
   const user = getCurrentUser();
 
   useEffect(() => {
-    if (user && user.role === "OWNER_ADMIN") navigate({ to: "/admin", replace: true });
+    if (user && isManager(user)) navigate({ to: "/admin", replace: true });
   }, [user, navigate]);
 
   const { data: summaries = [] } = useQuery({ queryKey: ["warehouseSummary"], queryFn: api.warehouseSummary });
