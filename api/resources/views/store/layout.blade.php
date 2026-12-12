@@ -136,22 +136,143 @@
         footer { background: var(--ink); color: #fff; margin-top: 24px; padding: 28px 0; font-size: 14px; }
         footer .wrap { display: flex; flex-wrap: wrap; gap: 24px; }
         footer .wrap > div { flex: 1 1 220px; white-space: pre-line; overflow-wrap: anywhere; }
+
+        /* Template looks. Each one is switched on by the class on the body. */
+        .mark, .tagline, .side, .how, .dots { display: none; }
+        .brand-text { display: flex; flex-direction: column; min-width: 0; }
+        .tagline { font-family: var(--body); font-size: 13px; font-weight: 400; opacity: .85; line-height: 1.3; }
+        .front { display: block; }
+        .front-main { min-width: 0; }
+        .hero { display: block; margin-bottom: 8px; }
+        .hero .banner { margin-bottom: 0; }
+        .hero .banner-photo { margin-bottom: 0; }
+        .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+        .hero-cta .button { min-height: 44px; }
+        .spec { display: none; }
+        .section-title { font-size: 22px; margin: 6px 0 2px; }
+
+        /* Market: a busy shop front with a category list on the side. */
+        .t-MARKET .notice { background: #0b3d26; }
+        .t-MARKET .banner { border-radius: 14px; padding: 36px 28px; }
+        .t-MARKET .banner .button { background: #fff; color: var(--accent); border-color: #fff; }
+        .t-MARKET .name { font-weight: 600; }
+        .t-MARKET .state { padding: 2px 8px; border-radius: 99px; background: #e4f1ea; display: inline-block; }
+        .t-MARKET .state.low { background: #fbe9d9; }
+        .t-MARKET .state.none { background: #eee; color: #55524c; }
+        .t-MARKET .bulk { display: block; margin-top: 18px; padding: 14px 16px; border-radius: var(--radius); background: var(--surface); font-size: 14px; }
+        .t-MARKET .bulk a { color: var(--accent); font-weight: 700; }
+        @media (min-width: 900px) {
+            .t-MARKET .front { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 28px; align-items: start; }
+            .t-MARKET .side { display: block; position: sticky; top: 16px; padding-top: 12px; }
+            .t-MARKET .side strong { display: block; margin-bottom: 8px; font-size: 14px; }
+            .t-MARKET .side a { display: block; padding: 9px 12px; border-radius: var(--radius); font-size: 14px; }
+            .t-MARKET .side a.on { background: var(--accent); color: #fff; font-weight: 600; }
+            .t-MARKET .chips { display: none; }
+        }
+
+        /* Fashion: calm, tall pictures, round shapes. */
+        .t-FASHION .search input, .t-FASHION .button, .t-FASHION .chip, .t-FASHION .quick summary, .t-FASHION .option { border-radius: 99px; }
+        .t-FASHION h1, .t-FASHION h2 { font-weight: 500; }
+        .t-FASHION .chip { background: #fff; border: 1px solid #d7d4da; }
+        .t-FASHION .chip.on { border-color: var(--ink); }
+        .t-FASHION .card { gap: 10px; }
+        .t-FASHION .card .name { font-size: 14px; }
+        .t-FASHION .dots { display: flex; gap: 5px; margin: 4px 0 2px; }
+        .t-FASHION .dots i, .t-BEAUTY .dots i, .t-HOME .dots i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .2); display: block; }
+        .t-FASHION .hero.split { display: grid; gap: 0; border-radius: 28px; overflow: hidden; background: var(--accent); }
+        .t-FASHION .hero.split .banner { border-radius: 0; padding: 36px 28px; display: flex; flex-direction: column; justify-content: center; }
+        .t-FASHION .hero.split .banner-photo { border-radius: 0; max-height: none; height: 100%; min-height: 260px; }
+        @media (min-width: 860px) { .t-FASHION .hero.split { grid-template-columns: 1fr 1fr; } .t-FASHION .hero.split .banner { padding: 56px 48px; } }
+        footer .wrap > div { align-self: start; }
+
+        /* Counter: one clear list to order from, with the shop's hours up top. */
+        .t-COUNTER .top { background: var(--accent); color: #fff; margin-bottom: 14px; }
+        .t-COUNTER .mark { display: flex; width: 44px; height: 44px; flex: none; align-items: center; justify-content: center; border-radius: 50%; background: #fff; color: var(--accent); font-size: 20px; }
+        .t-COUNTER .brand { font-size: 24px; font-weight: 800; }
+        .t-COUNTER .tagline { display: block; }
+        .t-COUNTER .button.outline { border-color: #fff; background: transparent; color: #fff; }
+        .t-COUNTER .top .button:not(.outline) { background: #fff; color: var(--accent); border-color: #fff; }
+        .t-COUNTER .search input { border: 0; }
+        .t-COUNTER .banner { background: #fff; color: var(--ink); border-left: 6px solid var(--accent); }
+        .t-COUNTER .grid.list { max-width: none; }
+        .t-COUNTER .list .card { border: 1px solid rgba(0, 0, 0, .06); }
+        .t-COUNTER .list .card-link { flex: 1; }
+        .t-COUNTER .list .card { flex-direction: row; align-items: center; gap: 12px; }
+        .t-COUNTER .list .add, .t-COUNTER .list .quick { flex: none; width: 112px; margin-top: 0; }
+        .t-COUNTER .list .quick[open] { width: 100%; }
+        .t-COUNTER .list .card:has(.quick[open]) { flex-wrap: wrap; }
+        .t-COUNTER .how { border-radius: var(--radius); background: #fff; padding: 16px; font-size: 14px; border: 1px solid rgba(0, 0, 0, .06); }
+        .t-COUNTER .how h2 { font-size: 18px; margin-bottom: 8px; }
+        .t-COUNTER .how p { margin: 0 0 8px; white-space: pre-line; overflow-wrap: anywhere; }
+        @media (min-width: 900px) {
+            .t-COUNTER .front { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+            .t-COUNTER .how { display: block; position: sticky; top: 16px; order: 2; margin-top: 12px; }
+        }
+        @media (max-width: 899px) { .t-COUNTER .how { display: block; margin-top: 12px; } }
+
+        /* Gadgets: dark header, plain boxes, the facts that matter to a buyer. */
+        .t-GADGETS .top { background: var(--ink); color: #fff; }
+        .t-GADGETS .search input { border: 0; border-radius: 8px; }
+        .t-GADGETS .button.outline { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .5); }
+        .t-GADGETS .chip { border-radius: 6px; background: #fff; border: 1px solid #d3d9df; }
+        .t-GADGETS .chip.on { background: var(--accent); border-color: var(--accent); }
+        .t-GADGETS .banner { background: var(--ink); border-radius: 12px; border-bottom: 4px solid var(--accent); }
+        .t-GADGETS .card { background: #fff; border-radius: var(--radius); padding: 10px; border: 1px solid #e0e5ea; }
+        .t-GADGETS .shot { background: #f4f6f8; }
+        .t-GADGETS .spec { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+        .t-GADGETS .price { font-family: var(--heading); }
+        .t-GADGETS .quick summary { border-radius: 8px; }
+
+        /* Beauty: soft pills, round category tiles. */
+        .t-BEAUTY .top { padding: 10px 0 0; }
+        .t-BEAUTY header.wrap { background: var(--surface); border-radius: 99px; padding: 10px 14px 10px 18px; width: calc(100% - 32px); max-width: 1168px; }
+        .t-BEAUTY .search input { border: 0; border-radius: 99px; }
+        .t-BEAUTY .button, .t-BEAUTY .quick summary, .t-BEAUTY .option { border-radius: 99px; }
+        .t-BEAUTY .banner { background: var(--surface); color: var(--ink); border-radius: 28px; padding: 36px 28px; }
+        .t-BEAUTY .banner .button.outline { background: transparent; border-color: var(--accent); color: var(--accent); }
+        .t-BEAUTY .chips { gap: 16px; padding: 16px 0; }
+        .t-BEAUTY .chip { flex-direction: column; justify-content: flex-start; min-height: 0; padding: 0; background: none; gap: 6px; font-size: 13px; text-align: center; min-width: 72px; }
+        .t-BEAUTY .chip::before { content: attr(data-initial); display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 50%; background: var(--surface); color: var(--accent); font-family: var(--heading); font-size: 24px; }
+        .t-BEAUTY .chip.on::before { background: var(--accent); color: #fff; }
+        .t-BEAUTY .chip.on { background: none; color: var(--ink); font-weight: 700; }
+        .t-BEAUTY .card .shot { border-radius: 20px; }
+        .t-BEAUTY .dots { display: flex; gap: 5px; margin: 4px 0 2px; }
+
+        /* Home: roomy, quiet, square corners. */
+        .t-HOME .top { border-bottom: 1px solid #dcdfd6; margin-bottom: 14px; }
+        .t-HOME .search input { border-radius: 4px; }
+        .t-HOME .brand { font-weight: 500; letter-spacing: .01em; }
+        .t-HOME .chip { background: none; border: 1px solid #c8ccbf; border-radius: 4px; }
+        .t-HOME .chip.on { background: var(--accent); border-color: var(--accent); }
+        .t-HOME .hero.split { display: grid; gap: 0; background: var(--surface); border-radius: 6px; overflow: hidden; }
+        .t-HOME .hero.split .banner { background: var(--surface); color: var(--ink); border-radius: 0; padding: 36px 28px; display: flex; flex-direction: column; justify-content: center; }
+        .t-HOME .hero.split .banner-photo { border-radius: 0; max-height: none; height: 100%; min-height: 240px; }
+        @media (min-width: 860px) { .t-HOME .hero.split { grid-template-columns: 1fr 1.2fr; } .t-HOME .hero.split .banner { padding: 56px 48px; } }
+        .t-HOME .banner { background: var(--surface); color: var(--ink); }
+        .t-HOME .card { gap: 10px; }
+        .t-HOME .card-text .name { font-family: var(--heading); font-size: 17px; }
+        .t-HOME .dots { display: flex; gap: 5px; margin: 4px 0 2px; }
+        .t-HOME .grid { gap: 28px 18px; }
+        .t-HOME .button { border-radius: 4px; }
         .badge { display: inline-block; border: 1px solid rgba(255, 255, 255, .45); border-radius: 18px; padding: 7px 14px; font-size: 13px; }
     </style>
 </head>
-<body>
+<body class="t-{{ $theme['id'] }}">
     @if ($isPreview)
         <div class="notice">Preview. Only people with this link can see the store until you publish it.</div>
     @elseif ($site->announcement)
         <div class="notice">{{ $site->announcement }}</div>
     @endif
 
+    <div class="top">
     <header class="wrap">
         <a class="brand" href="{{ route('store.home', ['store' => $site->slug] + $keep) }}">
             @if ($site->logo_path)
                 <img src="{{ \App\Support\Photos::url($site->logo_path) }}" alt="">
+            @else
+                <span class="mark" aria-hidden="true">{{ mb_strtoupper(mb_substr(trim($site->name), 0, 1)) }}</span>
             @endif
-            {{ $site->name }}
+            <span class="brand-text">{{ $site->name }}@if ($site->hours)<small class="tagline">{{ $site->hours }}</small>@endif</span>
         </a>
         <form class="search" role="search" method="get" action="{{ route('store.home', $site->slug) }}">
             @foreach ($keep as $key => $value)
@@ -167,6 +288,7 @@
             <a class="button basket" href="{{ route('store.cart', $site->slug) }}">Bag ({{ $bag }})</a>
         @endif
     </header>
+    </div>
 
     <main class="wrap">
         @if (! empty($notice))
@@ -192,7 +314,7 @@
 {{ $site->returns_info }}</div>
             @endif
             @if ($badge ?? true)
-                <div><span class="badge">Store made with StockWise</span></div>
+                <div><span class="badge">Store made with Thousnd Business</span></div>
             @endif
         </div>
     </footer>

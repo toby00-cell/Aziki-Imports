@@ -9,7 +9,9 @@ use App\Models\TrustedDevice;
 use App\Models\User;
 use App\Support\CurrentBusiness;
 use App\Support\LoginCodes;
+use App\Support\Referrals;
 use App\Support\Passwords;
+use App\Support\Presets;
 use App\Support\Session;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,6 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
@@ -37,15 +40,18 @@ class AuthController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => Passwords::rules(),
             'deviceId' => ['required', 'string', 'max:200'],
+            'businessType' => ['sometimes', 'nullable', Rule::in(Presets::keys())],
         ]);
 
-        $user = DB::transaction(function () use ($data) {
+        $user = DB::transaction(function () use ($data, $request) {
             $user = User::create(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password']]);
             $business = Business::create([
                 'name' => $data['businessName'],
                 'slug' => (Str::slug($data['businessName']) ?: 'store').'-'.Str::lower(Str::random(6)),
+                'business_type' => $data['businessType'] ?? null,
             ]);
             Membership::create(['business_id' => $business->id, 'user_id' => $user->id, 'role' => 'OWNER_ADMIN']);
+            Referrals::attach($business->id, $request->input('ref')); // unvalidated on purpose: a bad code must never stop a sign-up
 
             return $user;
         });

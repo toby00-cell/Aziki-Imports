@@ -86,7 +86,7 @@ class Paystack
         $data = ['business_name' => $businessName, 'bank_code' => $bankCode, 'settlement_bank' => $bankCode,
             'account_number' => $accountNumber, 'percentage_charge' => 0];
         if ($code) {
-            $this->call('put', '/subaccount/'.rawurlencode($code), $data + ['description' => 'StockWise store']);
+            $this->call('put', '/subaccount/'.rawurlencode($code), $data + ['description' => 'Thousnd Business store']);
 
             return $code;
         }
@@ -114,7 +114,7 @@ class Paystack
         return $url;
     }
 
-    /** A payment to StockWise itself, for a plan. Any way of paying; a card also lets the plan renew by itself. */
+    /** A payment to Thousnd Business itself, for a plan. Any way of paying; a card also lets the plan renew by itself. */
     public function checkout(int $amount, string $email, string $reference, string $callback): string
     {
         $url = (string) ($this->call('post', '/transaction/initialize', ['amount' => $amount, 'email' => $email,

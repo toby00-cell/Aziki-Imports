@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Activity;
 use App\Models\Invite;
 use App\Models\Membership;
 use App\Models\Subscription;
@@ -44,11 +45,57 @@ class TeamController extends Controller
         $assigned = DB::table('warehouse_staff')->where('business_id', $this->current->id())->get()->groupBy('user_id');
         $warehouses = Warehouse::all()->keyBy('id');
 
+        $lastSeen = Activity::whereIn('user_id', $members->pluck('user_id'))->groupBy('user_id')->selectRaw('user_id, MAX(created_at) AS at')->pluck('at', 'user_id');
+
         return response()->json($members->sortBy('user.name')->values()->map(fn ($m) => [
             'id' => $m->user_id, 'name' => $m->user->name, 'email' => $m->user->email, 'role' => $m->role,
             'createdAt' => $m->created_at->toIso8601String(),
+            'lastActiveAt' => isset($lastSeen[$m->user_id]) ? \Illuminate\Support\Carbon::parse($lastSeen[$m->user_id], config('app.timezone'))->toIso8601String() : null,
             'warehouses' => ($assigned[$m->user_id] ?? collect())->map(fn ($row) => $warehouses[$row->warehouse_id]->present())->values(),
         ]));
+    }
+
+    /** Invitations that haven't been used or run out. */
+    public function invites(): JsonResponse
+    {
+        return response()->json(Invite::whereNull('accepted_at')->where('expires_at', '>', now())->orderByDesc('id')->get()->map(fn ($i) => [
+            'id' => $i->id, 'email' => $i->email, 'role' => $i->role, 'expiresAt' => $i->expires_at->toIso8601String(),
+        ]));
+    }
+
+    public function revokeInvite(Request $request, string $id): JsonResponse
+    {
+        $invite = Invite::whereNull('accepted_at')->findOrFail($id);
+        abort_if($invite->role === 'MANAGER' && $this->current->role() !== 'OWNER_ADMIN', 403, 'Only the owner can cancel a manager invitation');
+        $invite->delete();
+        Monitor::team($request->user()->name." cancelled the invitation for {$invite->email}", $request->user());
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** Owner only. A new manager sees every location, so their assignments are cleared; a new staff member must be given at least the ones sent. */
+    public function setRole(Request $request, string $userId): JsonResponse
+    {
+        abort_unless($this->current->role() === 'OWNER_ADMIN', 403, 'Only the owner can change roles');
+        $data = $request->validate(['role' => ['required', Rule::in(['MANAGER', 'STAFF'])], 'warehouseIds' => ['sometimes', 'array']] + [
+            'warehouseIds.*' => ['string', 'distinct', Rule::exists('warehouses', 'id')->where('business_id', $this->current->id())],
+        ]);
+        $membership = Membership::where('business_id', $this->current->id())->where('user_id', $userId)->firstOrFail();
+        abort_if($membership->role === 'OWNER_ADMIN', 403, 'The owner\'s role cannot be changed');
+
+        DB::transaction(function () use ($membership, $userId, $data) {
+            $membership->update(['role' => $data['role']]);
+            DB::table('warehouse_staff')->where('business_id', $this->current->id())->where('user_id', $userId)->delete();
+            if ($data['role'] === 'STAFF') {
+                DB::table('warehouse_staff')->insert(array_map(fn ($id) => [
+                    'business_id' => $this->current->id(), 'user_id' => $userId, 'warehouse_id' => $id,
+                ], $data['warehouseIds'] ?? []));
+            }
+        });
+        $name = (string) User::whereKey($userId)->value('name');
+        Monitor::team($request->user()->name." changed {$name} to ".strtolower($data['role']), $request->user());
+
+        return response()->json(['ok' => true]);
     }
 
     public function invite(Request $request): JsonResponse
@@ -78,8 +125,8 @@ class TeamController extends Controller
 
         $link = rtrim((string) config('stockwise.frontend_url'), '/').'/accept-invite?token='.$token;
         $business = $this->current->membership()->business->name;
-        Mail::raw("You've been invited to join {$business} on StockWise:\n\n{$link}\n\nThe link expires in 3 days.", function ($m) use ($data) {
-            $m->to($data['email'])->subject('Your StockWise invitation');
+        Mail::raw("You've been invited to join {$business} on Thousnd Business:\n\n{$link}\n\nThe link expires in 3 days.", function ($m) use ($data) {
+            $m->to($data['email'])->subject('Your Thousnd Business invitation');
         });
 
         return response()->json(['ok' => true], 201);

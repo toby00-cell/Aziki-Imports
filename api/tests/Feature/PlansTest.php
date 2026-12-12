@@ -169,15 +169,15 @@ class PlansTest extends TestCase
         $this->asUser($shop->owner)->putJson('/api/store', ['template' => 'FASHION'])->assertStatus(402);
         $this->asUser($shop->owner)->putJson('/api/store', ['template' => 'MARKET'])->assertOk(); // the free one is always allowed
         $this->asUser($shop->owner)->getJson('/api/store')->assertJsonPath('templates.1.locked', true)->assertJsonPath('templates.0.locked', false);
-        $this->get("/s/{$shop->slug}")->assertOk()->assertSee('Store made with StockWise');
+        $this->get("/s/{$shop->slug}")->assertOk()->assertSee('Store made with Thousnd Business');
 
         $this->on($shop, 'STARTER');
         $this->asUser($shop->owner)->putJson('/api/store', ['template' => 'FASHION'])->assertOk()->assertJsonPath('template', 'FASHION');
-        $this->get("/s/{$shop->slug}")->assertOk()->assertSee($fashion)->assertDontSee('Store made with StockWise');
+        $this->get("/s/{$shop->slug}")->assertOk()->assertSee($fashion)->assertDontSee('Store made with Thousnd Business');
 
         // Back to Free: the store shows the free look, and remembers the choice for later.
         $this->on($shop, 'FREE');
-        $this->get("/s/{$shop->slug}")->assertOk()->assertSee($market)->assertDontSee($fashion)->assertSee('Store made with StockWise');
+        $this->get("/s/{$shop->slug}")->assertOk()->assertSee($market)->assertDontSee($fashion)->assertSee('Store made with Thousnd Business');
         $this->assertSame('FASHION', $shop->site->fresh()->template);
         $this->asUser($shop->owner)->putJson('/api/store', ['template' => 'FASHION'])->assertOk(); // unchanged, so allowed
     }

@@ -94,7 +94,7 @@ function BillingPage() {
                       <li>{lim(p.limits.users, "people")}</li>
                       <li>{lim(p.limits.products, "products")}</li>
                       <li>{p.allTemplates ? "All website templates" : "One website template"}</li>
-                      <li>{p.badge ? "“Made with StockWise” badge" : "No badge on your website"}</li>
+                      <li>{p.badge ? "“Made with Thousnd Business” badge" : "No badge on your website"}</li>
                       <li>{p.requests ? "Staff requests and approval" : "No staff requests"}</li>
                       <li>{p.advanced ? "Alerts, reconciliation, reports" : "No unusual-withdrawal alerts or reconciliation"}</li>
                     </ul>

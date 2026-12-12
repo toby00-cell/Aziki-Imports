@@ -20,13 +20,19 @@ import { Route as AdminBillingRouteImport } from './routes/admin.billing'
 import { Route as AdminCustomersRouteImport } from './routes/admin.customers'
 import { Route as AdminImportsRouteImport } from './routes/admin.imports'
 import { Route as AdminInvoiceSettingsRouteImport } from './routes/admin.invoice-settings'
+import { Route as AdminMoneyRouteImport } from './routes/admin.money'
+import { Route as AdminMonthlyReportRouteImport } from './routes/admin.monthly-report'
 import { Route as AdminMyRouteImport } from './routes/admin.my'
 import { Route as AdminPaymentsRouteImport } from './routes/admin.payments'
 import { Route as AdminProductsRouteImport } from './routes/admin.products'
 import { Route as AdminReconciliationRouteImport } from './routes/admin.reconciliation'
+import { Route as AdminReferralRouteImport } from './routes/admin.referral'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
+import { Route as AdminRestockRouteImport } from './routes/admin.restock'
 import { Route as AdminStaffRouteImport } from './routes/admin.staff'
+import { Route as AdminTaxRouteImport } from './routes/admin.tax'
 import { Route as AdminTransactionsRouteImport } from './routes/admin.transactions'
+import { Route as AdminVisitorsRouteImport } from './routes/admin.visitors'
 import { Route as AdminWebsiteRouteImport } from './routes/admin.website'
 import { Route as AdminWithdrawalsRouteImport } from './routes/admin.withdrawals'
 import { Route as AdminInvoicesIndexRouteImport } from './routes/admin.invoices.index'
@@ -96,6 +102,16 @@ const AdminInvoiceSettingsRoute = AdminInvoiceSettingsRouteImport.update({
   path: '/admin/invoice-settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminMoneyRoute = AdminMoneyRouteImport.update({
+  id: '/admin/money',
+  path: '/admin/money',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminMonthlyReportRoute = AdminMonthlyReportRouteImport.update({
+  id: '/admin/monthly-report',
+  path: '/admin/monthly-report',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminMyRoute = AdminMyRouteImport.update({
   id: '/admin/my',
   path: '/admin/my',
@@ -116,9 +132,19 @@ const AdminReconciliationRoute = AdminReconciliationRouteImport.update({
   path: '/admin/reconciliation',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminReferralRoute = AdminReferralRouteImport.update({
+  id: '/admin/referral',
+  path: '/admin/referral',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminReportsRoute = AdminReportsRouteImport.update({
   id: '/admin/reports',
   path: '/admin/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRestockRoute = AdminRestockRouteImport.update({
+  id: '/admin/restock',
+  path: '/admin/restock',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminStaffRoute = AdminStaffRouteImport.update({
@@ -126,9 +152,19 @@ const AdminStaffRoute = AdminStaffRouteImport.update({
   path: '/admin/staff',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminTaxRoute = AdminTaxRouteImport.update({
+  id: '/admin/tax',
+  path: '/admin/tax',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminTransactionsRoute = AdminTransactionsRouteImport.update({
   id: '/admin/transactions',
   path: '/admin/transactions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminVisitorsRoute = AdminVisitorsRouteImport.update({
+  id: '/admin/visitors',
+  path: '/admin/visitors',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminWebsiteRoute = AdminWebsiteRouteImport.update({
@@ -208,13 +244,19 @@ export interface FileRoutesByFullPath {
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/imports': typeof AdminImportsRoute
   '/admin/invoice-settings': typeof AdminInvoiceSettingsRoute
+  '/admin/money': typeof AdminMoneyRoute
+  '/admin/monthly-report': typeof AdminMonthlyReportRoute
   '/admin/my': typeof AdminMyRoute
   '/admin/payments': typeof AdminPaymentsRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/reconciliation': typeof AdminReconciliationRoute
+  '/admin/referral': typeof AdminReferralRoute
   '/admin/reports': typeof AdminReportsRoute
+  '/admin/restock': typeof AdminRestockRoute
   '/admin/staff': typeof AdminStaffRoute
+  '/admin/tax': typeof AdminTaxRoute
   '/admin/transactions': typeof AdminTransactionsRoute
+  '/admin/visitors': typeof AdminVisitorsRoute
   '/admin/website': typeof AdminWebsiteRoute
   '/admin/withdrawals': typeof AdminWithdrawalsRoute
   '/admin/': typeof AdminIndexRoute
@@ -241,13 +283,19 @@ export interface FileRoutesByTo {
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/imports': typeof AdminImportsRoute
   '/admin/invoice-settings': typeof AdminInvoiceSettingsRoute
+  '/admin/money': typeof AdminMoneyRoute
+  '/admin/monthly-report': typeof AdminMonthlyReportRoute
   '/admin/my': typeof AdminMyRoute
   '/admin/payments': typeof AdminPaymentsRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/reconciliation': typeof AdminReconciliationRoute
+  '/admin/referral': typeof AdminReferralRoute
   '/admin/reports': typeof AdminReportsRoute
+  '/admin/restock': typeof AdminRestockRoute
   '/admin/staff': typeof AdminStaffRoute
+  '/admin/tax': typeof AdminTaxRoute
   '/admin/transactions': typeof AdminTransactionsRoute
+  '/admin/visitors': typeof AdminVisitorsRoute
   '/admin/website': typeof AdminWebsiteRoute
   '/admin/withdrawals': typeof AdminWithdrawalsRoute
   '/admin': typeof AdminIndexRoute
@@ -275,13 +323,19 @@ export interface FileRoutesById {
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/imports': typeof AdminImportsRoute
   '/admin/invoice-settings': typeof AdminInvoiceSettingsRoute
+  '/admin/money': typeof AdminMoneyRoute
+  '/admin/monthly-report': typeof AdminMonthlyReportRoute
   '/admin/my': typeof AdminMyRoute
   '/admin/payments': typeof AdminPaymentsRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/reconciliation': typeof AdminReconciliationRoute
+  '/admin/referral': typeof AdminReferralRoute
   '/admin/reports': typeof AdminReportsRoute
+  '/admin/restock': typeof AdminRestockRoute
   '/admin/staff': typeof AdminStaffRoute
+  '/admin/tax': typeof AdminTaxRoute
   '/admin/transactions': typeof AdminTransactionsRoute
+  '/admin/visitors': typeof AdminVisitorsRoute
   '/admin/website': typeof AdminWebsiteRoute
   '/admin/withdrawals': typeof AdminWithdrawalsRoute
   '/admin/': typeof AdminIndexRoute
@@ -310,13 +364,19 @@ export interface FileRouteTypes {
     | '/admin/customers'
     | '/admin/imports'
     | '/admin/invoice-settings'
+    | '/admin/money'
+    | '/admin/monthly-report'
     | '/admin/my'
     | '/admin/payments'
     | '/admin/products'
     | '/admin/reconciliation'
+    | '/admin/referral'
     | '/admin/reports'
+    | '/admin/restock'
     | '/admin/staff'
+    | '/admin/tax'
     | '/admin/transactions'
+    | '/admin/visitors'
     | '/admin/website'
     | '/admin/withdrawals'
     | '/admin/'
@@ -343,13 +403,19 @@ export interface FileRouteTypes {
     | '/admin/customers'
     | '/admin/imports'
     | '/admin/invoice-settings'
+    | '/admin/money'
+    | '/admin/monthly-report'
     | '/admin/my'
     | '/admin/payments'
     | '/admin/products'
     | '/admin/reconciliation'
+    | '/admin/referral'
     | '/admin/reports'
+    | '/admin/restock'
     | '/admin/staff'
+    | '/admin/tax'
     | '/admin/transactions'
+    | '/admin/visitors'
     | '/admin/website'
     | '/admin/withdrawals'
     | '/admin'
@@ -376,13 +442,19 @@ export interface FileRouteTypes {
     | '/admin/customers'
     | '/admin/imports'
     | '/admin/invoice-settings'
+    | '/admin/money'
+    | '/admin/monthly-report'
     | '/admin/my'
     | '/admin/payments'
     | '/admin/products'
     | '/admin/reconciliation'
+    | '/admin/referral'
     | '/admin/reports'
+    | '/admin/restock'
     | '/admin/staff'
+    | '/admin/tax'
     | '/admin/transactions'
+    | '/admin/visitors'
     | '/admin/website'
     | '/admin/withdrawals'
     | '/admin/'
@@ -410,13 +482,19 @@ export interface RootRouteChildren {
   AdminCustomersRoute: typeof AdminCustomersRoute
   AdminImportsRoute: typeof AdminImportsRoute
   AdminInvoiceSettingsRoute: typeof AdminInvoiceSettingsRoute
+  AdminMoneyRoute: typeof AdminMoneyRoute
+  AdminMonthlyReportRoute: typeof AdminMonthlyReportRoute
   AdminMyRoute: typeof AdminMyRoute
   AdminPaymentsRoute: typeof AdminPaymentsRoute
   AdminProductsRoute: typeof AdminProductsRoute
   AdminReconciliationRoute: typeof AdminReconciliationRoute
+  AdminReferralRoute: typeof AdminReferralRoute
   AdminReportsRoute: typeof AdminReportsRoute
+  AdminRestockRoute: typeof AdminRestockRoute
   AdminStaffRoute: typeof AdminStaffRoute
+  AdminTaxRoute: typeof AdminTaxRoute
   AdminTransactionsRoute: typeof AdminTransactionsRoute
+  AdminVisitorsRoute: typeof AdminVisitorsRoute
   AdminWebsiteRoute: typeof AdminWebsiteRoute
   AdminWithdrawalsRoute: typeof AdminWithdrawalsRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -512,6 +590,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminInvoiceSettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/money': {
+      id: '/admin/money'
+      path: '/admin/money'
+      fullPath: '/admin/money'
+      preLoaderRoute: typeof AdminMoneyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/monthly-report': {
+      id: '/admin/monthly-report'
+      path: '/admin/monthly-report'
+      fullPath: '/admin/monthly-report'
+      preLoaderRoute: typeof AdminMonthlyReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/my': {
       id: '/admin/my'
       path: '/admin/my'
@@ -540,11 +632,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminReconciliationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/referral': {
+      id: '/admin/referral'
+      path: '/admin/referral'
+      fullPath: '/admin/referral'
+      preLoaderRoute: typeof AdminReferralRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/reports': {
       id: '/admin/reports'
       path: '/admin/reports'
       fullPath: '/admin/reports'
       preLoaderRoute: typeof AdminReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/restock': {
+      id: '/admin/restock'
+      path: '/admin/restock'
+      fullPath: '/admin/restock'
+      preLoaderRoute: typeof AdminRestockRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/staff': {
@@ -554,11 +660,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminStaffRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/tax': {
+      id: '/admin/tax'
+      path: '/admin/tax'
+      fullPath: '/admin/tax'
+      preLoaderRoute: typeof AdminTaxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/transactions': {
       id: '/admin/transactions'
       path: '/admin/transactions'
       fullPath: '/admin/transactions'
       preLoaderRoute: typeof AdminTransactionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/visitors': {
+      id: '/admin/visitors'
+      path: '/admin/visitors'
+      fullPath: '/admin/visitors'
+      preLoaderRoute: typeof AdminVisitorsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/website': {
@@ -666,13 +786,19 @@ const rootRouteChildren: RootRouteChildren = {
   AdminCustomersRoute: AdminCustomersRoute,
   AdminImportsRoute: AdminImportsRoute,
   AdminInvoiceSettingsRoute: AdminInvoiceSettingsRoute,
+  AdminMoneyRoute: AdminMoneyRoute,
+  AdminMonthlyReportRoute: AdminMonthlyReportRoute,
   AdminMyRoute: AdminMyRoute,
   AdminPaymentsRoute: AdminPaymentsRoute,
   AdminProductsRoute: AdminProductsRoute,
   AdminReconciliationRoute: AdminReconciliationRoute,
+  AdminReferralRoute: AdminReferralRoute,
   AdminReportsRoute: AdminReportsRoute,
+  AdminRestockRoute: AdminRestockRoute,
   AdminStaffRoute: AdminStaffRoute,
+  AdminTaxRoute: AdminTaxRoute,
   AdminTransactionsRoute: AdminTransactionsRoute,
+  AdminVisitorsRoute: AdminVisitorsRoute,
   AdminWebsiteRoute: AdminWebsiteRoute,
   AdminWithdrawalsRoute: AdminWithdrawalsRoute,
   AdminIndexRoute: AdminIndexRoute,

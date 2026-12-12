@@ -9,7 +9,7 @@ class Business extends Model
 {
     use HasUlids;
 
-    protected $fillable = ['name', 'slug', 'currency'];
+    protected $fillable = ['name', 'slug', 'currency', 'business_type'];
 
     protected static function booted(): void
     {

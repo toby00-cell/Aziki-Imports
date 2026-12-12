@@ -55,20 +55,33 @@ const NAV: NavItem[] = [
   { to: "/admin/imports", label: "Record Import", icon: "call_received", ownerOnly: true },
   { to: "/admin/withdrawals", label: "Take Out Stock", icon: "call_made", ownerOnly: true },
   { to: "/admin/requests/new", label: "New Request", icon: "send", staffOnly: true, primaryMobile: true },
-  { to: "/admin/requests", label: "Pending Requests", icon: "inbox", ownerOnly: true, primaryMobile: true },
+  { to: "/admin/requests", label: "Pending Requests", icon: "inbox", ownerOnly: true },
   { to: "/admin/requests", label: "My Requests", icon: "inbox", staffOnly: true, primaryMobile: true },
+  { to: "/admin/restock", label: "Restock", icon: "shopping_cart_checkout", ownerOnly: true },
   { to: "/admin/reconciliation", label: "Reconciliation", icon: "fact_check", ownerOnly: true },
   { to: "/admin/activity", label: "Activity", icon: "monitoring", ownerOnly: true, primaryMobile: true },
   { to: "/admin/invoices", label: "Invoices", icon: "request_quote", ownerOnly: true, primaryMobile: true },
-  { to: "/admin/orders", label: "Orders", icon: "receipt_long", ownerOnly: true, primaryMobile: true },
+  { to: "/admin/orders", label: "Orders", icon: "receipt_long", ownerOnly: true },
   { to: "/admin/website", label: "Website", icon: "language", ownerOnly: true },
+  { to: "/admin/visitors", label: "Visitors", icon: "public", ownerOnly: true },
   { to: "/admin/payments", label: "Payments & delivery", icon: "payments", ownerOnly: true },
   { to: "/admin/transactions", label: "History", icon: "history", primaryMobile: true },
   { to: "/admin/reports", label: "Reports", icon: "bar_chart", ownerOnly: true },
   { to: "/admin/alerts", label: "Alerts", icon: "notifications" },
   { to: "/admin/staff", label: "Team", icon: "group", ownerOnly: true },
   { to: "/admin/billing", label: "Plan & billing", icon: "workspace_premium", ownerOnly: true },
+  { to: "/admin/money", label: "Money", icon: "account_balance_wallet", ownerOnly: true },
+  { to: "/admin/tax", label: "Tax", icon: "receipt_long", ownerOnly: true },
+  { to: "/admin/monthly-report", label: "Monthly report", icon: "summarize", ownerOnly: true },
+  { to: "/admin/referral", label: "Refer and earn", icon: "redeem", ownerOnly: true },
 ];
+
+const GROUP: Record<string, string> = {
+  "/admin/warehouses": "Stock", "/admin/products": "Stock", "/admin/imports": "Stock", "/admin/withdrawals": "Stock",
+  "/admin/requests": "Stock", "/admin/requests/new": "Stock", "/admin/reconciliation": "Stock", "/admin/restock": "Stock", "/admin/transactions": "Stock",
+  "/admin/invoices": "Sell", "/admin/orders": "Sell", "/admin/items": "Sell", "/admin/website": "Sell", "/admin/visitors": "Sell", "/admin/payments": "Sell",
+  "/admin/activity": "Business", "/admin/reports": "Business", "/admin/alerts": "Business", "/admin/staff": "Business", "/admin/billing": "Business", "/admin/referral": "Business", "/admin/money": "Business", "/admin/monthly-report": "Business", "/admin/tax": "Business",
+};
 
 function isActive(item: NavItem, path: string) {
   return item.exact ? path === item.to : path === item.to || path.startsWith(item.to + "/");
@@ -109,30 +122,11 @@ export function AdminLayout({ children, title }: { children: ReactNode; title: s
             <span className="material-symbols-outlined">local_shipping</span>
           </div>
           <div className="min-w-0">
-            <div className="truncate text-base font-extrabold leading-tight">StockWise</div>
-            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-foreground/60">Stock and online store</div>
+            <div className="truncate text-base font-extrabold leading-tight">Thousnd Business</div>
+            <div className="text-xs text-sidebar-foreground/60">Stock, sales and your online store</div>
           </div>
         </div>
-        <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {items.map(item => {
-            const active = isActive(item, path);
-            return (
-              <Link
-                key={"d" + item.to + item.label}
-                to={item.to as "/admin"}
-                className={cn(
-                  "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition",
-                  active
-                    ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                    : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                )}
-              >
-                <span className="material-symbols-outlined" style={{ fontSize: 20 }}>{item.icon}</span>
-                <span className="truncate">{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
+        <NavList items={items} path={path} />
         <div className="border-t border-sidebar-border p-4">
           <div className="mb-3 px-1">
             <div className="truncate text-sm font-bold">{user.name}</div>
@@ -160,7 +154,7 @@ export function AdminLayout({ children, title }: { children: ReactNode; title: s
             >
               <span className="material-symbols-outlined">menu</span>
             </button>
-            <h1 className="min-w-0 flex-1 truncate text-lg font-extrabold tracking-tight text-foreground lg:text-2xl">{title}</h1>
+            <h1 className="min-w-0 flex-1 truncate font-display text-xl font-bold tracking-tight text-foreground lg:text-2xl">{title}</h1>
             {unsyncedCount > 0 && (
               <span
                 className="flex items-center gap-1 rounded-full bg-warn/20 px-2.5 py-1 text-[11px] font-semibold text-warn-foreground"
@@ -219,30 +213,11 @@ export function AdminLayout({ children, title }: { children: ReactNode; title: s
                 <span className="material-symbols-outlined">local_shipping</span>
               </div>
               <div className="min-w-0">
-                <div className="truncate text-base font-extrabold leading-tight">StockWise</div>
-                <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-foreground/60">Stock and online store</div>
+                <div className="truncate text-base font-extrabold leading-tight">Thousnd Business</div>
+                <div className="text-xs text-sidebar-foreground/60">Stock, sales and your online store</div>
               </div>
             </div>
-            <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-              {items.map(item => {
-                const active = isActive(item, path);
-                return (
-                  <Link
-                    key={item.to + item.label}
-                    to={item.to as "/admin"}
-                    className={cn(
-                      "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition",
-                      active
-                        ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                        : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                    )}
-                  >
-                    <span className="material-symbols-outlined" style={{ fontSize: 20 }}>{item.icon}</span>
-                    <span className="truncate">{item.label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
+            <NavList items={items} path={path} />
             <div className="border-t border-sidebar-border p-4">
               <div className="mb-3 px-1">
                 <div className="truncate text-sm font-bold">{user.name}</div>
@@ -261,5 +236,39 @@ export function AdminLayout({ children, title }: { children: ReactNode; title: s
         </>
       )}
     </div>
+  );
+}
+const GROUP_ORDER = ["", "Stock", "Sell", "Business"];
+
+function NavList({ items: unsorted, path }: { items: NavItem[]; path: string }) {
+  // Keep the order inside each group, and put the groups in a fixed order.
+  const items = [...unsorted].sort((x, y) => GROUP_ORDER.indexOf(GROUP[x.to] ?? "") - GROUP_ORDER.indexOf(GROUP[y.to] ?? ""));
+  let last = "";
+  return (
+    <nav className="flex-1 overflow-y-auto p-3">
+      {items.map(item => {
+        const active = isActive(item, path);
+        const group = GROUP[item.to] ?? "";
+        const heading = group && group !== last ? group : "";
+        if (group) last = group;
+        return (
+          <div key={item.to + item.label}>
+            {heading && <div className="nav-group">{heading}</div>}
+            <Link
+              to={item.to as "/admin"}
+              className={cn(
+                "my-0.5 flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold transition",
+                active
+                  ? "bg-sidebar-primary text-sidebar-primary-foreground"
+                  : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+              )}
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: 20 }}>{item.icon}</span>
+              <span className="truncate">{item.label}</span>
+            </Link>
+          </div>
+        );
+      })}
+    </nav>
   );
 }

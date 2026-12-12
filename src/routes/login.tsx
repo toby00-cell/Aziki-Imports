@@ -49,15 +49,27 @@ export function CodeForm({ challenge, onDone, onBack }: { challenge: Challenge; 
 
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   return (
-    <div className="grid min-h-screen navy-dotted place-items-center p-4">
-      <div className="w-full max-w-sm rounded-2xl bg-card p-8 text-card-foreground shadow-modal">
-        <div className="mb-6 flex flex-col items-center text-center">
-          <div className="grid h-12 w-12 place-items-center rounded-xl bg-primary text-primary-foreground"><ShieldCheck className="h-6 w-6" /></div>
-          <div className="mt-3 text-lg font-bold text-foreground">{title}</div>
-          <div className="text-xs text-on-surface-variant">{subtitle}</div>
+    <div className="grid min-h-screen bg-background lg:grid-cols-[1.05fr_1fr]">
+      <aside className="relative hidden overflow-hidden bg-foreground p-12 text-background lg:flex lg:flex-col lg:justify-between">
+        <Link to="/" className="flex items-center gap-3">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-accent-foreground"><ShieldCheck className="h-5 w-5" /></span>
+          <span className="font-bold leading-tight">Thousnd Business<span className="block text-xs font-normal text-background/60">by Thousnd Technologies</span></span>
+        </Link>
+        <div>
+          <h2 className="max-w-md text-4xl font-extrabold leading-tight tracking-tight">Know your stock. Sell online. See your money.</h2>
+          <p className="mt-3 max-w-md text-background/70">Stock counts, a website for your shop, and a cash forecast, in one place.</p>
+          <img src="/shots/forecast.webp" alt="" className="mt-8 w-full max-w-lg rounded-xl border border-background/10 shadow-2xl" />
         </div>
-        {children}
-      </div>
+        <p className="text-xs text-background/50">New businesses get 14 days of everything, free.</p>
+      </aside>
+      <main className="grid place-items-center p-6">
+        <div className="w-full max-w-sm">
+          <Link to="/" className="mb-6 flex items-center gap-2 font-bold lg:hidden"><span className="grid h-9 w-9 place-items-center rounded-lg bg-accent text-accent-foreground"><ShieldCheck className="h-5 w-5" /></span>Thousnd Business</Link>
+          <h1 className="text-2xl font-extrabold tracking-tight text-foreground">{subtitle}</h1>
+          <p className="mb-6 mt-1 text-sm text-on-surface-variant">{title}</p>
+          {children}
+        </div>
+      </main>
     </div>
   );
 }
@@ -95,7 +107,7 @@ function LoginPage() {
   }
 
   return (
-    <AuthCard title="StockWise" subtitle={challenge ? "Check your email" : "Sign in"}>
+    <AuthCard title="Thousnd Business" subtitle={challenge ? "Check your email" : "Sign in"}>
       {challenge ? (
         <CodeForm challenge={challenge} onDone={go} onBack={() => setChallenge(null)} />
       ) : (

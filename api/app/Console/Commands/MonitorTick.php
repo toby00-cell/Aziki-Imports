@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Support\Finance;
+use App\Support\Tax;
 use App\Support\Monitor;
 use Illuminate\Console\Command;
 
@@ -14,6 +16,8 @@ class MonitorTick extends Command
     public function handle(): int
     {
         Monitor::dailySummaries();
+        Finance::cashWarnings();
+        Tax::reminders();
         if (now()->minute < 15 && now()->hour === 3) {
             $this->info('Cleared '.Monitor::prune().' old entries.');
         }

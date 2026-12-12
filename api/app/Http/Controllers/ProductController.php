@@ -8,6 +8,7 @@ use App\Support\Monitor;
 use App\Support\Plans;
 use App\Support\Stock;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -37,11 +38,12 @@ class ProductController extends Controller
             'image' => ['sometimes', 'nullable', 'string', 'max:3000000'],
             'lowStockThreshold' => ['sometimes', 'integer:strict', 'min:0', 'max:'.Stock::MAX_QUANTITY],
             'published' => ['sometimes', 'boolean'],
+            'expiresOn' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
         ]);
 
         $columns = ['name' => 'name', 'category' => 'category', 'price' => 'price', 'costPrice' => 'cost_price', 'wholesalePrice' => 'wholesale_price', 'sku' => 'sku',
             'unit' => 'unit', 'description' => 'description', 'image' => 'image',
-            'lowStockThreshold' => 'low_stock_threshold', 'published' => 'published'];
+            'lowStockThreshold' => 'low_stock_threshold', 'published' => 'published', 'expiresOn' => 'expires_on'];
         $out = [];
         foreach ($columns as $field => $column) {
             if (array_key_exists($field, $data)) {
@@ -53,6 +55,28 @@ class ProductController extends Controller
         }
 
         return $out;
+    }
+
+    /** Products with stock on hand whose expiry date is within `days` (or already past), soonest first. */
+    public function expiring(Request $request): JsonResponse
+    {
+        $days = (int) ($request->validate(['days' => ['sometimes', 'integer', 'min:1', 'max:365']])['days'] ?? 60);
+        $today = Carbon::parse(now('Africa/Lagos')->toDateString());
+        // Staff only count stock in the locations they are assigned to.
+        $staffOnly = $this->current->role() === 'STAFF' ? $request->user()->id : null;
+        $onHand = function () use ($staffOnly) {
+            return DB::table('inventory')->whereColumn('inventory.product_id', 'products.id')
+                ->when($staffOnly, fn ($q) => $q->whereIn('inventory.warehouse_id', DB::table('warehouse_staff')->where('user_id', $staffOnly)->select('warehouse_id')));
+        };
+        $rows = Product::whereNull('archived_at')->whereNotNull('expires_on')->where('expires_on', '<=', $today->copy()->addDays($days)->toDateString())
+            ->whereExists($onHand()->selectRaw('1')->havingRaw('sum(inventory.quantity) > 0'))
+            ->addSelect(['on_hand' => $onHand()->selectRaw('coalesce(sum(quantity), 0)')])
+            ->orderBy('expires_on')->orderBy('name')->limit(100)->get();
+
+        return response()->json($rows->map(fn (Product $p) => [
+            'id' => $p->id, 'name' => $p->name, 'unit' => $p->unit, 'quantity' => (int) $p->on_hand, 'expiresOn' => $p->expires_on->toDateString(),
+            'daysLeft' => (int) $today->diffInDays(Carbon::parse($p->expires_on->toDateString()), false),
+        ])->values());
     }
 
     public function index(): JsonResponse

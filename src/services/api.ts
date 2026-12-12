@@ -21,6 +21,7 @@ export interface Product {
   price: number;
   costPrice?: number | null;
   wholesalePrice?: number | null;
+  expiresOn?: string | null;
   sku?: string | null;
   category: string;
   description: string;
@@ -101,7 +102,7 @@ export interface WithdrawalRequest {
 }
 export interface Notification {
   id: string;
-  type: "ORDER" | "LOW_STOCK" | "UNUSUAL" | "REQUEST" | "REQUEST_APPROVED" | "REQUEST_REJECTED" | "WATCH" | "SUMMARY" | "BILLING" | "INVOICE";
+  type: "ORDER" | "LOW_STOCK" | "UNUSUAL" | "REQUEST" | "REQUEST_APPROVED" | "REQUEST_REJECTED" | "WATCH" | "SUMMARY" | "BILLING" | "INVOICE" | "CASH" | "TAX";
   message: string; read: boolean; timestamp: string;
 }
 export interface Alert {
@@ -217,6 +218,54 @@ export interface InvoiceSettings {
 export interface ActivityItem { id: string; type: string; summary: string; amount: number | null; watch: boolean; ref: string | null; userId: string | null; userName: string | null; at: string }
 export interface DaySummary { date: string; sales: number; salesTotal: number; cashIn: number; cashInHand: number; owed: number; overdue: number; orders: number; voids: number; flagged: number; lowStock: number }
 export interface StaffRow { userId: string; name: string; sales: number; salesTotal: number; payments: number; paymentsTotal: number; voids: number; withdrawals: number; priceChanges: number; logins: number; flagged: number }
+export interface Preset { key: string; label: string; expiry: boolean; units: string[]; categories: string[] }
+export interface BusinessTypeInfo { type: string | null; preset: Preset | null; options: Preset[] }
+export interface ExpiringItem { id: string; name: string; unit: string; quantity: number; expiresOn: string; daysLeft: number }
+export interface RestockItem {
+  id: string; name: string; unit: string; category: string; onHand: number; sold: number; perWeek: number;
+  daysLeft: number | null; runsOutOn: string | null; suggested: number; cost: number | null; orderCost: number | null; tiedUp: number | null;
+  status: "OUT" | "ORDER_NOW" | "ORDER_SOON" | "OK" | "SLOW" | "TOO_MUCH"; trend: "UP" | "DOWN" | null; lastSoldAt: string | null; lowConfidence: boolean;
+}
+export interface RestockReport {
+  summary: { windowDays: number; leadDays: number; coverDays: number; tiedUp: number; withoutCost: number; stuckTiedUp: number; stuckCount: number; urgentCount: number; toOrderCount: number; orderCost: number };
+  items: RestockItem[];
+}
+export interface ExpenseRow { id: string; spentOn: string; amount: number; category: string; payee: string | null; note: string | null; fromBill: boolean }
+export interface ExpenseList { month: string; items: ExpenseRow[]; total: number; categories: string[] }
+export interface BillRow { id: string; payee: string; description: string | null; kind: "SUPPLIER" | "RENT" | "OTHER"; amount: number; dueOn: string; repeat: "WEEKLY" | "MONTHLY" | "YEARLY" | null; paidOn: string | null; overdue?: boolean }
+export interface BillList { open: BillRow[]; paid: BillRow[]; totalOpen: number }
+export interface MoneySettings { cashOnHand: number | null; asOf: string | null; minCash: number; stale: boolean }
+export interface MonthSummary { month: string; sales: number; invoiced: number; orders: number; costOfGoods: number; costUnknownLines: number; expenses: number; expensesByCategory: Record<string, number>; profit: number; owedToYou: number; youOwe: number }
+export type Forecast =
+  | { ready: false; reason: "CASH" }
+  | { ready: true; cash: number; asOf: string | null; minCash: number; level: "OK" | "TIGHT" | "SHORT"; on: string | null; inDays: number | null;
+      lowest: { amount: number; date: string }; days: { date: string; expected: number; cautious: number }[];
+      next30: { salesIn: number; invoicesIn: number; billsOut: number; runningOut: number };
+      owedToYou: number; owedOverdue: number; youOwe: number; youOweOverdue: number; basis: { salesPerDay: number; spendPerDay: number; salesDays: number; spendDays: number }; notes: string[] };
+export interface TaxProfile { structure: "SOLE" | "COMPANY"; vatRegistered: boolean; paysStaff: boolean; withholds: boolean; yearEndMonth: number }
+export interface TaxDeadline { key: string; title: string; detail: string; date: string; planBy: string; daysLeft: number; filed: boolean; weekend: boolean }
+export interface TaxItem { key: string; title: string; detail: string; auto: boolean; done: boolean; doneOn: string | null; link: string | null }
+export interface TaxReport {
+  asOf: string; rulesCheckedOn: string; profile: TaxProfile | null; checklist: TaxItem[]; deadlines: TaxDeadline[];
+  turnover: { last12Months: number; smallBusinessLimit: number; otherVatLimit: number; withinSmallBusinessLimit: boolean; percentOfLimit: number };
+  sources: { title: string; url: string }[];
+}
+export interface MonthlyReport {
+  month: string; label: string; generatedAt: string;
+  summary: MonthSummary & { vatCollected: number; invoiceCount: number; orderCount: number; expenseCount: number };
+  received: { method: string; total: number; count: number }[];
+  invoices: unknown[]; expenses: unknown[]; owed: { balance: number }[]; bills: unknown[]; truncated: boolean; notes: string[];
+}
+export interface AccountantLink { id: string; label: string; expiresAt: string | null; active: boolean; revoked: boolean; lastViewedAt: string | null; views: number; createdAt: string; url?: string }
+export interface VisitorReport {
+  days: number; visitors: number; views: number; unknownPlace: number;
+  daily: { day: string; visitors: number; views: number }[];
+  places: { country: string | null; region: string | null; city: string | null; lat: number; lng: number; visitors: number }[];
+  countries: { code: string; visitors: number }[];
+  sources: { name: string; visitors: number }[];
+  devices: { name: "MOBILE" | "DESKTOP"; visitors: number }[];
+}
+export interface ReferralSummary { code: string; link: string; days: number; joined: number; rewarded: number; daysEarned: number; people: { name: string; status: "JOINED" | "PAID" | "VOID"; at: string }[] }
 export interface MonitorSettings { discountPercent: number; bigAmount: number; opens: string; closes: string; afterHours: boolean; dailySummary: boolean }
 
 export interface Billing {
@@ -251,7 +300,7 @@ export async function startLogin(email: string, password: string): Promise<SignI
   }
 }
 
-export async function registerAccount(input: { name: string; businessName: string; email: string; password: string }): Promise<Challenge> {
+export async function registerAccount(input: { name: string; businessName: string; email: string; password: string; ref?: string; businessType?: string }): Promise<Challenge> {
   return post<Challenge>("/api/auth/register", { ...input, deviceId: getDeviceId() });
 }
 
@@ -393,13 +442,17 @@ export const api = {
   listStaff: async () => {
     const rows = await get<any[]>("/api/staff");
     rows.forEach(s => cache.users.set(s.id, s.name));
-    return rows.map(s => ({ ...s, warehouseIds: s.warehouses.map((w: Warehouse) => w.id) })) as (User & { warehouseIds: string[] })[];
+    return rows.map(s => ({ ...s, warehouseIds: s.warehouses.map((w: Warehouse) => w.id) })) as (User & { warehouseIds: string[]; lastActiveAt: string | null })[];
   },
   inviteMember: (email: string, role: "MANAGER" | "STAFF", warehouseIds: string[]) =>
     post<{ ok: true }>("/api/invites", { email, role, warehouseIds }),
   updateStaffWarehouses: (userId: string, warehouseIds: string[]) =>
     put<{ ok: true }>(`/api/staff/${userId}/warehouses`, { warehouseIds }),
   removeMember: (userId: string) => del<{ ok: true }>(`/api/staff/${userId}`),
+  listInvites: () => get<{ id: string; email: string; role: "MANAGER" | "STAFF"; expiresAt: string }[]>("/api/invites"),
+  revokeInvite: (id: string) => del<{ ok: true }>(`/api/invites/${id}`),
+  setMemberRole: (userId: string, role: "MANAGER" | "STAFF", warehouseIds: string[] = []) =>
+    put<{ ok: true }>(`/api/staff/${userId}/role`, { role, warehouseIds }),
 
   // ---- Orders ----
   listOrders: (status?: FulfillmentStatus) => get<Order[]>(`/api/orders${status ? `?status=${status}` : ""}`),
@@ -444,6 +497,40 @@ export const api = {
   deleteCustomer: (id: string) => del<{ ok: boolean }>(`/api/customers/${id}`),
   getInvoiceSettings: () => get<InvoiceSettings>("/api/invoice-settings"),
   saveInvoiceSettings: (data: Partial<InvoiceSettings>) => put<InvoiceSettings>("/api/invoice-settings", data),
+
+  getBusinessType: () => get<BusinessTypeInfo>("/api/business-type"),
+  setBusinessType: (type: string) => put<BusinessTypeInfo>("/api/business-type", { type }),
+  expiringProducts: (days = 60) => get<ExpiringItem[]>(`/api/products/expiring?days=${days}`),
+  getRestock: (lead: number, cover: number) => get<RestockReport>(`/api/restock?lead=${lead}&cover=${cover}`),
+  getExpenses: (month: string) => get<ExpenseList>(`/api/expenses?month=${month}`),
+  addExpense: (d: { amount: number; category: string; spentOn: string; payee?: string; note?: string }) => post<ExpenseRow>("/api/expenses", d),
+  deleteExpense: (id: string) => del<{ ok: true }>(`/api/expenses/${id}`),
+  getBills: () => get<BillList>("/api/bills"),
+  addBill: (d: { payee: string; kind: string; amount: number; dueOn: string; repeat?: string | null; description?: string }) => post<BillRow>("/api/bills", d),
+  deleteBill: (id: string) => del<{ ok: true }>(`/api/bills/${id}`),
+  payBill: (b: BillRow, amount?: number) => post<{ bill: BillRow; expense: ExpenseRow }>(`/api/bills/${b.id}/pay`, { dueOn: b.dueOn, ...(amount ? { amount } : {}) }),
+  getMonthSummary: (month: string) => get<MonthSummary>(`/api/money/summary?month=${month}`),
+  getMoneySettings: () => get<MoneySettings>("/api/money/settings"),
+  saveMoneySettings: (d: { cashOnHand?: number; minCash?: number }) => put<MoneySettings>("/api/money/settings", d),
+  getTax: () => get<TaxReport>("/api/tax"),
+  saveTaxProfile: (d: TaxProfile) => put<TaxReport>("/api/tax/profile", d),
+  checkTax: (key: string, done: boolean) => post<TaxReport>("/api/tax/check", { key, done }),
+  getReport: (month: string) => get<MonthlyReport>(`/api/report?month=${month}`),
+  openReport: (month: string) => post<{ url: string; expiresAt: string }>("/api/report/open", { month }),
+  downloadReportCsv: async (month: string) => {
+    const res = await fetch(`${API_BASE}/api/report/csv?month=${month}`, { headers: { Authorization: `Bearer ${getToken() ?? ""}` } });
+    if (!res.ok) throw new Error(res.status === 402 ? "Monthly reports are on the Starter and Business plans." : "Could not download the report. Try again.");
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement("a");
+    a.href = url; a.download = `report-${month}.csv`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  },
+  getAccountantLinks: () => get<{ items: AccountantLink[] }>("/api/accountant-links"),
+  addAccountantLink: (d: { label: string; days?: number | null }) => post<AccountantLink>("/api/accountant-links", d),
+  revokeAccountantLink: (id: string) => del<AccountantLink>(`/api/accountant-links/${id}`),
+  getForecast: () => get<Forecast>("/api/money/forecast"),
+  getVisitors: (days: 7 | 30 | 90) => get<VisitorReport>(`/api/visitors?days=${days}`),
+  getReferral: () => get<ReferralSummary>("/api/referral"),
 
   // ---- Owner monitoring ----
   activityFeed: (opts: { type?: string; user?: string; watch?: boolean; before?: string; date?: string } = {}) => {

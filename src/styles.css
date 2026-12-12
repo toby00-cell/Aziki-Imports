@@ -5,10 +5,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --radius-sm: 0.75rem;
-  --radius-md: 1rem;
-  --radius-lg: 1.5rem;    /* 24px */
-  --radius-xl: 2rem;      /* 32px */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;  /* cards: 18px, not bubbles */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -72,7 +72,7 @@
   --radius: 1.5rem;
 
   /* Aziki Vibrant Import System — grey surfaces, caution-yellow primary, slate ink */
-  --surface: #F5F5F5;
+  --surface: #F3F4F1;
   --surface-container-lowest: #FFFFFF;
   --surface-container-low: #FAFAFA;
   --surface-container: #EFEFEF;
@@ -81,9 +81,9 @@
   --on-surface: #263238;
   --on-surface-variant: #607D8B;
   --outline: #B0BEC5;
-  --outline-variant: #E4E7E9;
+  --outline-variant: #DDE2E1;
 
-  --background: #F5F5F5;
+  --background: #F3F4F1;
   --foreground: #263238;
   --card: #FFFFFF;
   --card-foreground: #263238;
@@ -113,7 +113,7 @@
   --success: #2E7D32;
   --success-foreground: #FFFFFF;
 
-  --border: #E4E7E9;
+  --border: #DDE2E1;
   --input: #E4E7E9;
   --ring: #FFC107;
 
@@ -172,7 +172,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  h1, h2, h3 { font-family: var(--font-sans); }
+  h1, h2, h3 { font-family: var(--font-display); }
   h1 { letter-spacing: -0.03em; }
   h2, h3 { letter-spacing: -0.02em; }
   .tabular, td, th, input[type="number"], .mono-data {
@@ -185,8 +185,17 @@
 @utility glass-card {
   background: #FFFFFF;
   border: 1px solid var(--outline-variant);
-  box-shadow: 0 1px 3px rgba(38,50,56,0.04), 0 14px 34px -18px rgba(38,50,56,0.20);
+  box-shadow: 0 1px 2px rgba(38,50,56,0.04);
 }
+/* Freight tape: the one decorative device. Used once per screen, on the figure that matters most. */
+.hazard {
+  height: 6px;
+  background: repeating-linear-gradient(135deg, #FFC107 0 10px, #263238 10px 20px);
+}
+/* Small quiet label above a figure */
+.figure-label { font-size: 12px; font-weight: 600; color: var(--on-surface-variant); }
+/* Left-aligned group heading inside the sidebar */
+.nav-group { padding: 14px 12px 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: rgba(236,239,241,0.45); }
 
 /* Centered app shell: phone-width on mobile, roomy on desktop */
 @utility app-shell {

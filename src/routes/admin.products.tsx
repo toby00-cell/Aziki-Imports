@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useRef } from "react";
 import { AdminLayout } from "@/components/admin-layout";
 import { api, formatMoney, getCurrentUser, type Product, isManager } from "@/services/api";
+import { fromKobo, toKobo } from "@/lib/naira";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,11 +14,13 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/products")({ component: ProductsPage });
 
-const emptyForm = { name: "", unit: "pc", price: "", category: "", description: "", image: "", lowStockThreshold: "100" };
+const emptyForm = { name: "", unit: "pc", price: "", costPrice: "", wholesalePrice: "", expiresOn: "", category: "", description: "", image: "", lowStockThreshold: "100" };
 
 function ProductsPage() {
   const qc = useQueryClient();
   const { data: products = [] } = useQuery({ queryKey: ["products"], queryFn: api.listProducts });
+  const { data: type } = useQuery({ queryKey: ["businessType"], queryFn: api.getBusinessType });
+  const preset = type?.preset ?? null;
   const user = getCurrentUser();
   const isOwner = isManager(user);
   const [open, setOpen] = useState(false);
@@ -34,7 +37,8 @@ function ProductsPage() {
   function openEditDialog(p: Product) {
     setEditingId(p.id);
     setForm({
-      name: p.name, unit: p.unit, price: String(p.price / 100), category: p.category,
+      name: p.name, unit: p.unit, price: fromKobo(p.price), category: p.category,
+      costPrice: p.costPrice != null ? fromKobo(p.costPrice) : "", wholesalePrice: p.wholesalePrice != null ? fromKobo(p.wholesalePrice) : "", expiresOn: p.expiresOn ?? "",
       description: p.description, image: p.image, lowStockThreshold: String(p.lowStockThreshold),
     });
     setOpen(true);
@@ -42,8 +46,12 @@ function ProductsPage() {
 
   async function save() {
     if (!form.name.trim() || !form.category.trim() || !form.price) { toast.error("Name, category and price are required"); return; }
+    const price = toKobo(form.price);
+    const cost = form.costPrice.trim() ? toKobo(form.costPrice) : null;
+    const wholesale = form.wholesalePrice.trim() ? toKobo(form.wholesalePrice) : null;
+    if (price == null || (form.costPrice.trim() && cost == null) || (form.wholesalePrice.trim() && wholesale == null)) { toast.error("Check the prices. Use numbers only, like 2500 or 2500.50"); return; }
     const payload = {
-      name: form.name.trim(), unit: form.unit, price: Math.round(Number(form.price) * 100),
+      name: form.name.trim(), unit: form.unit, price, costPrice: cost, wholesalePrice: wholesale, expiresOn: form.expiresOn || null,
       category: form.category.trim(), description: form.description.trim(),
       image: form.image,
       lowStockThreshold: Number(form.lowStockThreshold) || 100,
@@ -76,6 +84,18 @@ function ProductsPage() {
 
   return (
     <AdminLayout title="Products">
+      {isOwner && type && !type.type && (
+        <div className="mb-4 rounded-xl border bg-card p-4">
+          <p className="text-sm font-semibold">What do you sell?</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">We will suggest units and categories for your kind of shop. You can still type anything.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {type.options.map(o => (
+              <button key={o.key} onClick={async () => { try { await api.setBusinessType(o.key); qc.invalidateQueries({ queryKey: ["businessType"] }); } catch (e) { toast.error((e as Error).message); } }}
+                className="min-h-10 rounded-full bg-surface-container px-4 text-sm font-semibold text-on-surface-variant hover:bg-primary hover:text-primary-foreground">{o.label}</button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">Everything you keep in stock. To sell something on your website, add it under Website items.</p>
         {isOwner && (
@@ -85,9 +105,19 @@ function ProductsPage() {
               <DialogHeader><DialogTitle>{editingId ? "Edit product" : "New product"}</DialogTitle></DialogHeader>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="sm:col-span-2"><Label>Name</Label><Input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></div>
-                <div><Label>Category</Label><Input value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} placeholder="Apparel" /></div>
-                <div><Label>Unit</Label><Input value={form.unit} onChange={e => setForm({ ...form, unit: e.target.value })} placeholder="pc / pair / kg" /></div>
-                <div><Label>Price (₦)</Label><Input type="number" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} /></div>
+                <div><Label>Category</Label><Input list="cat-hints" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} placeholder={preset?.categories[0] ?? "Apparel"} />
+                  <datalist id="cat-hints">{(preset?.categories ?? []).map(c => <option key={c} value={c} />)}</datalist></div>
+                <div><Label>Unit</Label><Input list="unit-hints" value={form.unit} onChange={e => setForm({ ...form, unit: e.target.value })} placeholder="pc / pair / kg" />
+                  <datalist id="unit-hints">{(preset?.units ?? []).map(u => <option key={u} value={u} />)}</datalist></div>
+                <div><Label>Selling price (₦)</Label><Input inputMode="decimal" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} /></div>
+                <div><Label>Wholesale price (₦)</Label><Input inputMode="decimal" value={form.wholesalePrice} onChange={e => setForm({ ...form, wholesalePrice: e.target.value })} placeholder="Optional" />
+                  <p className="mt-1 text-xs text-muted-foreground">Used when you switch an invoice to wholesale prices.</p></div>
+                <div><Label>Cost price (₦)</Label><Input inputMode="decimal" value={form.costPrice} onChange={e => setForm({ ...form, costPrice: e.target.value })} placeholder="Optional" />
+                  <p className="mt-1 text-xs text-muted-foreground">What you paid. Only owners and managers see it.</p></div>
+                {(preset?.expiry || form.expiresOn) && (
+                  <div><Label>Expiry date</Label><Input type="date" value={form.expiresOn} onChange={e => setForm({ ...form, expiresOn: e.target.value })} />
+                    <p className="mt-1 text-xs text-muted-foreground">Of the stock you hold. Update it when you restock.</p></div>
+                )}
                 <div><Label>Low-stock threshold</Label><Input type="number" value={form.lowStockThreshold} onChange={e => setForm({ ...form, lowStockThreshold: e.target.value })} /></div>
                 <div className="sm:col-span-2">
                   <Label>Product photo (optional)</Label>
@@ -145,6 +175,8 @@ function ProductsPage() {
                 {isOwner ? <span className="font-bold">{formatMoney(p.price)}</span> : <span />}
                 <span className="text-muted-foreground">per {p.unit}</span>
               </div>
+              {isOwner && p.wholesalePrice != null && <div className="mt-0.5 text-xs text-muted-foreground">Wholesale {formatMoney(p.wholesalePrice)}</div>}
+              {p.expiresOn && <ExpiryChip date={p.expiresOn} />}
               {isOwner && (
                 <div className="mt-2 flex gap-2">
                   <Button variant="outline" size="sm" className="flex-1" onClick={() => openEditDialog(p)}>
@@ -161,4 +193,10 @@ function ProductsPage() {
       </div>
     </AdminLayout>
   );
+}
+
+function ExpiryChip({ date }: { date: string }) {
+  const days = Math.round((new Date(date + "T00:00:00").getTime() - new Date(new Date().toDateString()).getTime()) / 86400000);
+  const text = days < 0 ? `Expired ${-days} ${-days === 1 ? "day" : "days"} ago` : days === 0 ? "Expires today" : `Expires in ${days} ${days === 1 ? "day" : "days"}`;
+  return <span className={`chip mt-2 ${days <= 30 ? "chip-primary" : "chip-neutral"}`}>{text}</span>;
 }

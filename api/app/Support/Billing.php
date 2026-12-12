@@ -119,6 +119,9 @@ class Billing
         if ($end) {
             $name = config("plans.plans.{$payment->plan}.name");
             self::tell($payment->business_id, "{$name} plan is active until {$end->format('j M Y')}. Payment received: ".Money::format($payment->amount).'.');
+            if ($payment->type === 'CHECKOUT') {
+                Referrals::reward($payment->business_id); // only the first paid plan of a referred business earns anything
+            }
         }
 
         return $payment;

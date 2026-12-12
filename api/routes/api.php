@@ -6,18 +6,25 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\InvoiceSettingsController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BusinessTypeController;
 use App\Http\Controllers\CheckoutSettingsController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\MonitorController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ReferralController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\TaxController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaystackWebhookController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReconciliationController;
+use App\Http\Controllers\MoneyController;
 use App\Http\Controllers\RequestController;
+use App\Http\Controllers\RestockController;
 use App\Http\Controllers\StoreController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\VisitorController;
 use App\Http\Controllers\WarehouseController;
 use Illuminate\Support\Facades\Route;
 
@@ -38,6 +45,9 @@ Route::middleware(['auth:sanctum', 'business'])->group(function () {
     Route::get('warehouses-summary', [WarehouseController::class, 'summary']);
 
     Route::get('products', [ProductController::class, 'index']);
+    Route::get('products/expiring', [ProductController::class, 'expiring']);
+    Route::get('business-type', [BusinessTypeController::class, 'show']);
+    Route::put('business-type', [BusinessTypeController::class, 'update'])->middleware('role:OWNER_ADMIN');
     Route::get('transactions', [TransactionController::class, 'index']);
     Route::get('transactions/current-stock', [TransactionController::class, 'currentStock']);
     Route::middleware('plan:requests')->group(function () {
@@ -52,6 +62,9 @@ Route::middleware(['auth:sanctum', 'business'])->group(function () {
         Route::post('warehouses', [WarehouseController::class, 'store']);
         Route::get('staff', [TeamController::class, 'index']);
         Route::post('invites', [TeamController::class, 'invite']);
+        Route::get('invites', [TeamController::class, 'invites']);
+        Route::delete('invites/{id}', [TeamController::class, 'revokeInvite']);
+        Route::put('staff/{userId}/role', [TeamController::class, 'setRole']);
         Route::put('staff/{userId}/warehouses', [TeamController::class, 'assignWarehouses']);
         Route::delete('staff/{userId}', [TeamController::class, 'remove']);
 
@@ -127,6 +140,38 @@ Route::middleware(['auth:sanctum', 'business'])->group(function () {
             Route::delete('customers/{id}', [CustomerController::class, 'destroy']);
             Route::put('invoice-settings', [InvoiceSettingsController::class, 'update']);
         });
+        Route::middleware(['role:OWNER_ADMIN', 'plan:money'])->group(function () {
+            Route::get('expenses', [MoneyController::class, 'expenses']);
+            Route::post('expenses', [MoneyController::class, 'addExpense']);
+            Route::put('expenses/{id}', [MoneyController::class, 'updateExpense']);
+            Route::delete('expenses/{id}', [MoneyController::class, 'deleteExpense']);
+            Route::get('bills', [MoneyController::class, 'bills']);
+            Route::post('bills', [MoneyController::class, 'addBill']);
+            Route::put('bills/{id}', [MoneyController::class, 'updateBill']);
+            Route::delete('bills/{id}', [MoneyController::class, 'deleteBill']);
+            Route::post('bills/{id}/pay', [MoneyController::class, 'payBill']);
+            Route::get('money/summary', [MoneyController::class, 'summary']);
+            Route::get('money/settings', [MoneyController::class, 'settings']);
+            Route::put('money/settings', [MoneyController::class, 'saveSettings']);
+            Route::get('money/forecast', [MoneyController::class, 'forecast'])->middleware('plan:forecast');
+        });
+        Route::middleware(['role:OWNER_ADMIN', 'plan:report'])->group(function () {
+            Route::get('report', [ReportController::class, 'show']);
+            Route::get('report/csv', [ReportController::class, 'csv']);
+            Route::post('report/open', [ReportController::class, 'open'])->middleware('throttle:30,1,report-open');
+            Route::get('accountant-links', [ReportController::class, 'links']);
+            Route::post('accountant-links', [ReportController::class, 'addLink'])->middleware('throttle:20,1,accountant-link');
+            Route::delete('accountant-links/{id}', [ReportController::class, 'revoke']);
+        });
+        Route::middleware(['role:OWNER_ADMIN', 'plan:tax'])->group(function () {
+            Route::get('tax', [TaxController::class, 'show']);
+            Route::put('tax/profile', [TaxController::class, 'saveProfile']);
+            Route::post('tax/check', [TaxController::class, 'check']);
+        });
+        Route::get('restock', [RestockController::class, 'show'])->middleware('plan:restock');
+        Route::get('visitors', [VisitorController::class, 'show'])->middleware(['role:OWNER_ADMIN', 'plan:visitors']);
+        Route::get('referral', [ReferralController::class, 'show'])->middleware('role:OWNER_ADMIN');
+
         // Owner monitoring. The feed and daily summary are on Starter and up; staff reports and alert settings on Business.
         Route::middleware('role:OWNER_ADMIN')->group(function () {
             Route::middleware('plan:activity')->group(function () {

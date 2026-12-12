@@ -130,7 +130,7 @@ function Payout({ store, isOwner, onSaved }: { store: Store; isOwner: boolean; o
         <Button variant="outline" onClick={() => setEditing(true)}>Change bank account</Button>
       ) : (
         <div className="space-y-3">
-          <p className="text-xs text-muted-foreground">Paystack pays each online sale into this account, minus its own fee (1.5% + ₦100; the ₦100 is waived under ₦2,500, and the fee is capped at ₦2,000). StockWise takes nothing.</p>
+          <p className="text-xs text-muted-foreground">Paystack pays each online sale into this account, minus its own fee (1.5% + ₦100; the ₦100 is waived under ₦2,500, and the fee is capped at ₦2,000). Thousnd Business takes nothing.</p>
           {error && <p className="text-sm text-destructive">{(error as Error).message}</p>}
           <div><Label>Bank</Label>
             <select value={bank} onChange={e => { setBank(e.target.value); setName(""); }} className="mt-1 h-11 w-full rounded-md border bg-background px-3 text-sm">
